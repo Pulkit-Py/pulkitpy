@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pulkit-py.github.io/pulkitpy/sitemap.xml

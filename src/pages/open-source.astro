@@ -1,0 +1,36 @@
+---
+import Base from "../layouts/Base.astro"
+import Gauge from "../components/Gauge.astro"
+import data from "../data/github.json"
+import { cases } from "../data/cases"
+import { social, url } from "../data/site"
+const packages = cases.filter((c) => c.kind.includes("Open source"))
+const install: Record<string, string> = { "universal-cicd": "npm install -g universal-cicd", pyforgeai: "pip install pyforgeai", postman2openapi: "pip install postman2openapi", geopointdb: "pip install geopointdb" }
+const langs = Object.entries(data.repos.reduce<Record<string, number>>((a, r) => { if (r.language) a[r.language] = (a[r.language] ?? 0) + 1; return a }, {})).sort((a, b) => b[1] - a[1])
+const top = langs[0][1]
+const recent = data.repos.filter((r) => !["pulkit-py", "pulkitpy", "Pulkit-Py.github.io"].includes(r.name)).slice(0, 8)
+const date = (d: string) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })
+---
+<Base title="Open source" description="Open source packages by Pulkit Saini: universal-cicd, pyforgeai, postman2openapi and geopointdb, with public GitHub activity." crumbs={[["Open source", "/open-source/"]]}>
+  <div class="page wrap intro"><h1>Take it, change it, ship it</h1><p class="lead">Four packages, all MIT licensed, each made because something small kept getting in the way.</p></div>
+  <section class="section wrap" aria-label="Packages"><ul class="pk">{packages.map((c) => <li><div><h2><a href={url(`/work/${c.id}/`)}>{c.name}</a></h2><p>{c.line}</p></div><div class="get"><code tabindex="0" role="region" aria-label={`Install command for ${c.name}`}>{install[c.id]}</code><button type="button" data-copy={install[c.id]}>Copy<span class="sr"> the install command for {c.name}</span></button></div></li>)}</ul></section>
+  <section class="section wrap"><h2 class="gap">The water level</h2><Gauge /></section>
+  <section class="section wrap split"><div><h2>Languages</h2><p class="soft sub">Main language of each public repository</p><ul class="langs">{langs.map(([n, c]) => <li><span>{n}</span><i style={`width:${(c / top) * 100}%`}></i><b>{c}</b></li>)}</ul></div>
+    <div><h2>Recently updated</h2><p class="soft sub">{data.repos.length} public repositories in all</p><ul class="repos">{recent.map((r) => <li><a href={r.url}>{r.name}</a><span class="soft">{date(r.pushed)}{r.stars > 0 && `, ${r.stars} ${r.stars === 1 ? "star" : "stars"}`}</span><p>{r.description}</p></li>)}</ul></div></section>
+  <section class="section wrap"><div class="prose"><h2>Want to help?</h2><p class="lead">Small fixes are welcome, and so are first-time contributors. Look for issues marked "good first issue".</p><p><a href={social[0].href}>Find me on GitHub</a></p><p class="soft">Figures come from GitHub's public API and were last updated on {new Date(data.fetched + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}.</p></div></section>
+</Base>
+<script>
+  document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
+    const t = b.firstChild!
+    try { await navigator.clipboard.writeText(b.dataset.copy!); t.textContent = "Copied" } catch { t.textContent = "Select it" }
+    setTimeout(() => (t.textContent = "Copy"), 1800)
+  }))
+</script>
+<style>
+  .gap { margin-bottom: 2.4rem; } .pk li { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1rem 3rem; align-items: center; padding: 1.7rem 0 1.4rem; border-top: 1px solid var(--line); } .pk h2 { font-size: clamp(1.9rem, 4vw, 3.4rem); } .pk h2 a { text-decoration: none; } .pk h2 a:hover { text-decoration: underline; text-decoration-color: var(--accent); } .pk p { font-size: 1.2rem; margin-top: .4rem; }
+  .get { display: flex; background: var(--raised); border-left: 7px solid var(--accent); min-width: 0; } .get code { flex: 1; padding: .9rem 1.1rem; font: 500 .98rem/1.5 ui-monospace, Menlo, Consolas, monospace; overflow-x: auto; white-space: nowrap; } .get button { border: 0; background: none; padding: .2rem 1.2rem 0; font-weight: 600; min-width: 6rem; min-height: 2.75rem; } .get button:hover { background: var(--fill); color: var(--on-fill); }
+  .split { display: grid; grid-template-columns: 1fr 1.3fr; gap: 3.5rem clamp(2rem, 7vw, 8rem); } .split > * { min-width: 0; } .sub { margin: .6rem 0 1.4rem; }
+  .langs li { display: grid; grid-template-columns: 9.5rem 1fr 2rem; align-items: center; gap: .8rem; padding: .4rem 0; } .langs i { height: 1rem; background: var(--accent); } .langs b { text-align: right; }
+  .repos li { display: grid; grid-template-columns: 1fr auto; gap: .1rem 1rem; padding: .9rem 0 .7rem; border-top: 1px solid var(--line); } .repos a { font-weight: 650; overflow-wrap: anywhere; } .repos p { grid-column: 1 / -1; line-height: 1.4; }
+  @media (max-width: 860px) { .pk li, .split { grid-template-columns: minmax(0, 1fr); } }
+</style>

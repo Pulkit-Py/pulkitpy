@@ -1,0 +1,97 @@
+---
+import { Image } from "astro:assets"
+import portrait from "../assets/pulkit.webp"
+import { getCollection } from "astro:content"
+import Base from "../layouts/Base.astro"
+import Ecosystem from "../components/Ecosystem.astro"
+import FlowDiagram from "../components/FlowDiagram.astro"
+import Gauge from "../components/Gauge.astro"
+import Shot from "../components/Shot.astro"
+import Terminal from "../components/Terminal.astro"
+import { caseById } from "../data/cases"
+import { booking, person, url } from "../data/site"
+const posts = (await getCollection("blog")).sort((a, b) => +b.data.date - +a.data.date || a.id.localeCompare(b.id)).slice(0, 3)
+const picks = ["py-connects", "py-school", "qmessage"].map(caseById)
+---
+<Base title={person.name} description={person.description}>
+  <section class="hero" aria-labelledby="name">
+    <canvas class="water" aria-hidden="true"></canvas>
+    <canvas class="petals" aria-hidden="true"></canvas>
+    <div class="who">
+      <h1 id="name"><span data-stone>Pulkit</span> <span data-stone>Saini</span></h1>
+      <div class="talk" data-calm><p class="say">I don't just write code. I build technology ecosystems.</p>
+      <p class="also">Technical Director at GatiQ, and co-founder and CTO of Py Digital Solution. My teams build the software that schools, manufacturers and growing companies run on.</p>
+      <div class="actions"><a class="button main" href={url("/work/")}>See the work</a><a class="button" href={booking}>Book a call</a></div>
+      <button type="button" class="offer" data-offer>Float some marigolds</button></div>
+    </div>
+    <Image class="face" data-stone src={portrait} alt="Pulkit Saini in a navy suit and glasses, smiling" widths={[360, 560, 799]} sizes="(max-width: 760px) 70vw, 38vw" quality={76} loading="eager" fetchpriority="high" />
+  </section>
+  <script>import { mountRiver } from "../scripts/river"; const hero = document.querySelector<HTMLElement>(".hero"); if (hero) mountRiver(hero)</script>
+
+  <section class="section wrap">
+    <div class="head"><h2>Two companies feed six products</h2><p class="lead">Open a gate to see where it leads. Each product began as a problem we kept solving for clients, one project at a time.</p></div>
+    <Ecosystem />
+  </section>
+
+  <section class="section wrap work">
+    <div class="head"><h2>What it takes to make one</h2></div>
+    {picks.map((c, i) => (
+      <article class={`pick p${i}`}>
+        <a class="shot" href={url(`/work/${c.id}/`)} tabindex="-1" aria-hidden="true"><Shot file={c.screens![0].file} alt="" /></a>
+        <div><h3><a href={url(`/work/${c.id}/`)}>{c.headline}</a></h3><p>{c.problem.split(". ").slice(0, 2).join(". ").replace(/\.?$/, ".")}</p><p class="soft">{c.name}. {c.result.split(". ")[0].replace(/\.?$/, ".")}</p></div>
+      </article>
+    ))}
+    <p class="all"><a href={url("/work/")}>See all eight case studies</a></p>
+  </section>
+
+  <section class="section band">
+    <div class="wrap">
+      <div class="head"><h2>Follow one request through the system</h2><p class="lead">This is the shape of Py Connects. Pick what happens, and watch where it goes and where it gets stopped.</p></div>
+      <FlowDiagram name="suite" title="Py Connects" />
+      <p class="soft foot-note">A simplified simulation. It isn't connected to any real server. <a href={url("/engineering/")}>See the other systems</a></p>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <div class="head"><h2>Work you can read</h2><p class="lead">Most of what I build belongs to a business. These packages belong to anyone: an agent framework, a deploy server, an API converter and an offline city lookup. <a href={url("/open-source/")}>See the open source work</a></p></div>
+    <Gauge />
+  </section>
+
+  <section class="section wrap">
+    <div class="head"><h2>From the blog</h2><p class="lead">One engineering decision at a time, in plain words.</p></div>
+    <ul class="posts">{posts.map((p) => <li><p class="soft">{p.data.topic}, {p.data.minutes} minute read</p><h3><a href={url(`/blog/${p.id}/`)}>{p.data.title}</a></h3><p>{p.data.description}</p></li>)}</ul>
+    <p class="all"><a href={url("/blog/")}>Read all posts</a></p>
+  </section>
+
+  <section class="section wrap ask-me">
+    <div><h2>Prefer a command line?</h2><p class="lead">Ask the site directly. It knows the same things as the pages, and it can take you to them.</p><p class="soft">You can also press <strong data-mod>Ctrl K</strong> anywhere to jump to a page.</p></div>
+    <Terminal id="t-home" />
+  </section>
+</Base>
+<style>
+  .hero { position: relative; height: 100svh; min-height: 42rem; max-height: 72rem; overflow: hidden; isolation: isolate; }
+  .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; } .hero .petals { z-index: 1; pointer-events: none; }
+  .who { position: absolute; left: var(--gutter); top: 50%; transform: translateY(-46%); width: min(60%, 62rem); }
+  h1 { font-size: clamp(4rem, min(14vw, 25svh), 15.5rem); font-weight: 700; line-height: .92; letter-spacing: -.055em; margin-left: -.04em; }
+  h1 span { display: block; width: fit-content; } 
+  .say { text-wrap: balance; font-family: "Poppins", sans-serif; color: var(--head); letter-spacing: -.02em; font-size: clamp(1.3rem, 2vw, 1.95rem); font-weight: 600; line-height: 1.15;  max-width: 24em; }
+  .also { max-width: 35rem; margin: .9rem 0 1.7rem; }
+  .talk { width: fit-content; padding: 1.2rem 1.4rem .4rem 0; }
+  .hero :global(.face) { position: absolute; right: -2vw; bottom: min(-19svh, -8rem); height: clamp(43rem, 104svh, 74rem); width: auto; max-width: none; z-index: 0; filter: saturate(.92); }
+  .offer { min-height: 2.75rem; padding: 0; margin-top: .9rem; border: 0; background: none; font-weight: 600; text-decoration: underline; text-decoration-color: var(--fill); text-decoration-thickness: .16em; text-underline-offset: .3em; }
+  .work { display: grid; gap: clamp(4.5rem, 9vw, 9rem); } .work .head { margin-bottom: calc(clamp(2.5rem, 5vw, 5rem) * -1); }
+  .pick { display: grid; grid-template-columns: 1.55fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: end; } .p1 { grid-template-columns: 1fr 1.25fr; } .p1 .shot { order: 2; } .p2 { grid-template-columns: 1.25fr 1fr; padding-left: 8vw; }
+  .pick div { display: grid; gap: 1rem; } .pick h3 { font-size: clamp(1.7rem, 3vw, 2.7rem); line-height: 1.04; } .pick h3 a { text-decoration: none; } .pick h3 a:hover { text-decoration: underline; text-decoration-color: var(--accent); }
+  .shot { display: block; overflow: hidden; clip-path: polygon(0 0, calc(100% - 3.5rem) 0, 100% 3.5rem, 100% 100%, 0 100%); transition: clip-path .6s var(--ease); } .pick:hover .shot { clip-path: polygon(0 0, 100% 0, 100% 0, 100% 100%, 0 100%); }
+  .shot :global(img) { width: 100%; }
+  .all { font-size: 1.3rem; font-weight: 600; } .foot-note { margin-top: 2.5rem; }
+  .posts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 2.5rem clamp(2rem, 4vw, 4rem); margin-bottom: 2.4rem; } .posts li { display: grid; gap: .7rem; align-content: start; border-top: 7px solid var(--accent); padding-top: 1.2rem; }
+  .ask-me { display: grid; grid-template-columns: 1fr 1.5fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; } .ask-me > div:first-child { display: grid; gap: 1.2rem; } .ask-me > :global(*) { min-width: 0; }
+  @media (max-width: 1000px) { .ask-me { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 760px) {
+    .hero { height: auto; min-height: 0; max-height: none; display: grid; padding-top: 6.2rem; overflow: clip; }
+    .who { position: static; transform: none; width: auto; padding-inline: var(--gutter); } h1 { font-size: clamp(3.6rem, 22vw, 9rem); }
+    .hero :global(.face) { position: static; height: auto; width: min(76vw, 24rem); justify-self: end; margin: 1.4rem -4vw -5rem 0; }
+    .pick, .p1, .p2 { grid-template-columns: minmax(0, 1fr); padding: 0; gap: 1.5rem; } .p1 .shot { order: 0; } .shot { clip-path: polygon(0 0, calc(100% - 2rem) 0, 100% 2rem, 100% 100%, 0 100%); }
+  }
+</style>

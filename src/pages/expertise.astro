@@ -1,0 +1,11 @@
+---
+import Base from "../layouts/Base.astro"
+import SkillMap from "../components/SkillMap.astro"
+import { url } from "../data/site"
+---
+<Base title="Expertise" description="The technologies Pulkit Saini works with, from TypeScript and Python to PostgreSQL, Docker and AI agents, each linked to the project it was used in." crumbs={[["Expertise", "/expertise/"]]}>
+  <div class="page wrap intro"><h1>Every skill has a project behind it</h1><p class="lead">There are no percentages here. If a technology is on this page, a line leads from it to something that was built with it.</p></div>
+  <section class="section wrap" aria-label="Technology map"><SkillMap /></section>
+  <section class="section band"><div class="wrap two"><h2>The part that isn't a tool</h2><div class="prose"><p class="lead">Tools change every few years. Reading a business well doesn't. Much of my work is scoping, pricing the trade-offs, and turning "we need an app" into the smallest system that solves the problem.</p><p><a href={url("/about/")}>See how I work with clients</a></p></div></div></section>
+</Base>
+<style>.two { display: grid; grid-template-columns: 1fr 1.3fr; gap: 2rem clamp(2rem, 7vw, 8rem); } @media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } }</style>

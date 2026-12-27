@@ -1,0 +1,75 @@
+---
+---
+<div class="qs" data-queue>
+  <div class="ctl"><button type="button" class="button main" data-do="push">Push a commit</button><button type="button" class="button" data-do="crash">Cut the power</button></div>
+  <div class="lanes">
+    <div class="lane"><h3>Waiting, on disk</h3><ul data-lane="wait"></ul></div>
+    <div class="lane run"><h3>Deploying</h3><ul data-lane="run"></ul><p class="off" hidden>Receiver is off</p></div>
+    <div class="lane"><h3>Finished</h3><ul data-lane="done"></ul></div>
+  </div>
+  <p class="say" role="status">Push a few commits, then cut the power while one is deploying.</p>
+  <p class="soft note">A simulation in your browser that follows the package's real queue rules. Nothing is deployed.</p>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>("[data-queue]").forEach((box) => {
+    type Job = { sha: string; tries: number; el: HTMLElement }
+    const lane = (n: string) => box.querySelector<HTMLElement>(`[data-lane=${n}]`)!
+    const say = (t: string) => (box.querySelector(".say")!.textContent = t)
+    const power = box.querySelector<HTMLButtonElement>("[data-do=crash]")!, push = box.querySelector<HTMLButtonElement>("[data-do=push]")!
+    let jobs: Job[] = [], on = true, timer = 0
+    const put = (el: HTMLElement, to: string) => {
+      const from = el.getBoundingClientRect()
+      to === "done" ? lane(to).prepend(el) : lane(to).append(el)
+      const now = el.getBoundingClientRect()
+      if (from.width && !matchMedia("(prefers-reduced-motion: reduce)").matches) el.animate([{ transform: `translate(${from.x - now.x}px, ${from.y - now.y}px)` }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.2,.7,.1,1)" })
+      while (lane("done").children.length > 5) lane("done").lastElementChild!.remove()
+    }
+    const label = (j: Job, text: string, state = "") => { j.el.dataset.state = state; j.el.lastElementChild!.textContent = text }
+    function finish(j: Job, ok: boolean) { jobs = jobs.filter((x) => x !== j); label(j, ok ? "Live" : "Gave up after 3", ok ? "ok" : "bad"); put(j.el, "done") }
+    function next() {
+      clearTimeout(timer)
+      const j = jobs[0]
+      if (!on || !j) return
+      if (j.tries >= 3) { finish(j, false); say(`${j.sha} was cut off three times, so the receiver stopped trying it.`); return next() }
+      j.tries++
+      label(j, j.tries > 1 ? `Attempt ${j.tries} of 3` : "Building", "run"); put(j.el, "run")
+      timer = window.setTimeout(() => { finish(j, true); say(jobs.length ? `${j.sha} is live. The next one starts.` : `${j.sha} is live. The queue is empty.`); next() }, 3200)
+    }
+    push.addEventListener("click", () => {
+      if (jobs.length >= 5) return say("Five is plenty for one demo. Let some finish.")
+      const sha = Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => b.toString(16).padStart(2, "0")).join("").slice(0, 7)
+      const el = document.createElement("li"); el.append(Object.assign(document.createElement("code"), { textContent: sha }), document.createElement("span"))
+      const j = { sha, tries: 0, el }; jobs.push(j); label(j, "Saved"); lane("wait").append(el)
+      say(jobs.length === 1 ? `${sha} is saved to disk, then it starts.` : `${sha} is saved and waits its turn.`)
+      if (jobs.length === 1) next()
+    })
+    power.addEventListener("click", () => {
+      on = !on
+      box.toggleAttribute("data-off", !on); push.disabled = !on
+      box.querySelector<HTMLElement>(".off")!.hidden = on
+      power.textContent = on ? "Cut the power" : "Switch it back on"
+      if (!on) {
+        clearTimeout(timer)
+        const j = jobs[0]; if (j) { label(j, "Cut off", "bad"); lane("wait").prepend(j.el) }
+        say(j ? `Power is out. ${j.sha} was cut off, but it is still on disk.` : "Power is out. Nothing was running.")
+      } else { say(jobs.length ? "Back on. It reads the queue from disk and carries on." : "Back on, with an empty queue."); next() }
+    })
+    const seen = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      seen.disconnect(); push.click(); setTimeout(() => push.click(), 700); setTimeout(() => { push.click(); say("Three commits are in. Cut the power while one is deploying.") }, 1400)
+    }, { threshold: .6 })
+    seen.observe(box.querySelector(".lanes")!)
+  })
+</script>
+<style is:global>
+  .qs { display: grid; gap: 1.4rem; } .qs .ctl { display: flex; flex-wrap: wrap; gap: .8rem; } .qs button:disabled { opacity: .45; cursor: not-allowed; }
+  .qs .lanes { display: grid; grid-template-columns: repeat(3, 1fr); border-block: 2px solid var(--line); }
+  .qs .lane { padding: 1.1rem 1.4rem 1.4rem; min-height: 19.5rem; border-left: 2px solid var(--line); position: relative; } .qs .lane:first-child { border: 0; padding-left: 0; }
+  .qs .lane h3 { font-size: 1.1rem; margin-bottom: 1rem; }
+  .qs ul { list-style: none; padding: 0; display: grid; gap: .5rem; } .qs li { display: flex; justify-content: space-between; gap: .3rem 1rem; flex-wrap: wrap; padding: .6rem .8rem .4rem; background: var(--raised); border-left: 6px solid var(--line); }
+  .qs li code { font: 600 .95rem/1.5 ui-monospace, Menlo, Consolas, monospace; }
+  .qs [data-state="run"] { border-color: var(--fill); } .qs [data-state="ok"] { background: var(--fill); color: var(--on-fill); border-color: var(--fill); } .qs [data-state="bad"] { border-left-style: dashed; border-color: var(--fill); }
+  .qs[data-off] .run { background: repeating-linear-gradient(-45deg, transparent 0 9px, var(--line) 9px 11px); } .qs .off { font-weight: 650; background: var(--ground); padding: .5rem .8rem; width: fit-content; }
+  .qs .say { font-size: 1.25rem; font-weight: 600; min-height: 2.8em; max-width: 34em; }
+  @media (max-width: 760px) { .qs .lanes { grid-template-columns: 1fr; } .qs .lane, .qs .lane:first-child { min-height: 0; border: 0; border-top: 1px solid var(--line); padding: 1rem 0; } .qs .lane ul { min-height: 3rem; } .qs .ctl .button { flex: 1; padding-inline: .8rem; } }
+</style>

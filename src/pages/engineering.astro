@@ -1,0 +1,33 @@
+---
+import Base from "../layouts/Base.astro"
+import FlowDiagram from "../components/FlowDiagram.astro"
+import QueueSim from "../components/QueueSim.astro"
+import { url } from "../data/site"
+---
+<Base title="Engineering" description="How Pulkit Saini designs systems: service boundaries, durable queues, AI agent loops, real-time messaging and jobs across several servers, shown as interactive diagrams." crumbs={[["Engineering", "/engineering/"]]}>
+  <div class="page wrap intro"><h1>Most of the work is deciding what happens when it breaks</h1><p class="lead">Five systems you can poke at. Each one has a normal path and at least one bad day. Everything here is a simulation in your browser and touches no real server.</p>
+    <ul class="jump">{[["services", "One front door"], ["queue", "A queue that survives"], ["agents", "An agent that stops"], ["messages", "Messages in both directions"], ["servers", "Jobs across servers"]].map(([id, t]) => <li><a href={`#${id}`}>{t}</a></li>)}</ul></div>
+
+  <section class="section wrap" id="services"><div class="head"><h2>One front door, many rooms</h2><p class="lead">Py Connects is several services behind a single gateway. Each has its own data, so a fault in one stays there. The cost is discipline: every service has to check who is asking for itself.</p></div>
+    <FlowDiagram name="suite" title="One front door" /><p class="more"><a href={url("/work/py-connects/")}>Read the Py Connects case study</a></p></section>
+
+  <section class="section band" id="queue"><div class="wrap"><div class="head"><h2>A queue that survives the power cut</h2><p class="lead">universal-cicd writes a job down before it says yes. Push a few commits here, then cut the power halfway through one.</p></div>
+    <QueueSim /><p class="more"><a href={url("/blog/accepted-means-written-down/")}>Read why accepted should mean written down</a></p></div></section>
+
+  <section class="section wrap" id="agents"><div class="head"><h2>An agent that knows when to stop</h2><p class="lead">Getting a model to answer is easy. Getting it to stop is a design decision. pyforgeai keeps its loop short and its stopping rules in plain sight.</p></div>
+    <FlowDiagram name="agent" title="An agent" /><p class="more"><a href={url("/work/pyforgeai/")}>Read the pyforgeai case study</a></p></section>
+
+  <section class="section wrap" id="messages"><div class="head"><h2>Messages in both directions</h2><p class="lead">Sending is half of messaging. QMessage also has to deal with what comes back: a tap, a question, a STOP, or silence.</p></div>
+    <FlowDiagram name="campaign" title="A campaign" /><p class="more"><a href={url("/work/qmessage/")}>Read the QMessage case study</a></p></section>
+
+  <section class="section band" id="servers"><div class="wrap"><div class="head"><h2>One plan, several servers</h2><p class="lead">A prototype I built to run maintenance across machines. You draw the jobs, choose a server for each, and connect a route for success and another for failure.</p></div>
+    <FlowDiagram name="servers" title="Several servers" /><p class="soft more">This is a working prototype that uses SSH, not a production system.</p></div></section>
+
+  <section class="section wrap"><h2 class="gap">What I keep coming back to</h2>
+    <dl class="rules">{[["Say no early", "Check the signature, the pass and the role before doing any work."], ["Write it down first", "If a job matters, it is on disk before anyone is told it was accepted."], ["Let parts fail alone", "Separate data and separate processes keep a bad day small."], ["Always have a way back", "A release you can't undo isn't finished."], ["Put limits on everything", "Attempts, time and steps. Anything that can run forever eventually will."]].map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl></section>
+</Base>
+<style>
+  h1 { font-size: clamp(2.7rem, 6.6vw, 6rem); } .jump { display: flex; flex-wrap: wrap; gap: .3rem 1.8rem; font-weight: 600; } .jump a { display: inline-block; padding: .5rem 0; } .more { margin-top: 2.2rem; font-weight: 600; } .gap { margin-bottom: 2.2rem; }
+  .rules div { display: grid; grid-template-columns: 1fr 1.2fr; gap: .4rem 3rem; padding: 1.4rem 0 1.1rem; border-top: 1px solid var(--line); align-items: baseline; } dt { font-size: clamp(1.5rem, 3vw, 2.5rem); font-weight: 700; line-height: 1.05; } dd { font-size: 1.2rem; }
+  @media (max-width: 760px) { .rules div { grid-template-columns: 1fr; } }
+</style>
