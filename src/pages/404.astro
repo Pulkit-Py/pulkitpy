@@ -1,0 +1,8 @@
+---
+import Base from "../layouts/Base.astro"
+import { url } from "../data/site"
+---
+<Base title="Page not found" description="This page doesn't exist on Pulkit Saini's website.">
+  <meta slot="head" name="robots" content="noindex" />
+  <div class="page wrap intro"><h1>This channel doesn't lead anywhere</h1><p class="lead">The page may have moved when the site was rebuilt.</p><div class="actions"><a class="button main" href={url("/")}>Go to the home page</a><button type="button" class="button" data-open="palette">Search the site</button></div></div>
+</Base>

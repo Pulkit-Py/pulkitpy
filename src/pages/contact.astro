@@ -1,0 +1,27 @@
+---
+import Base from "../layouts/Base.astro"
+import { booking, companies, social } from "../data/site"
+const needs = [
+  { name: "A system for my business", say: "Tell me what you track today, who enters it and who reads it. A photo of the register or spreadsheet helps more than a specification.", then: "You'll leave the call knowing whether to build, buy or fix what you have." },
+  { name: "A product idea", say: "Tell me who has the problem and what they do about it now. A rough sketch is plenty.", then: "We'll cut it down to a first version that real people can use." },
+  { name: "WhatsApp or AI automation", say: "Tell me which questions your team answers again and again, and where the answers live.", then: "We'll work out what a machine should answer, and what a person must." },
+  { name: "Partnership or investment", say: "Tell me what you're building or backing, and where our products fit.", then: "I'll walk you through the ecosystem and where it's heading." },
+  { name: "Open source or just hello", say: "An issue on GitHub is best for code. For anything else, LinkedIn works well.", then: "I read everything, including the odd message about marigolds." },
+]
+---
+<Base title="Contact" description="Talk to Pulkit Saini about business software, a product idea, WhatsApp and AI automation, or a partnership. Book a call or connect on LinkedIn." crumbs={[["Contact", "/contact/"]]}>
+  <div class="page wrap intro"><h1>What should we talk about?</h1></div>
+  <section class="wrap pickr" aria-label="Choose a topic">
+    <div class="opts">{needs.map((n, i) => <details name="need" open={i === 0}><summary>{n.name}</summary><div><p class="lead">{n.say}</p><p class="soft">{n.then}</p></div></details>)}</div>
+    <div class="side"><h2>Pick a time</h2><p>Choose a slot in my calendar. The page runs on our own platform, Py Connects.</p><a class="button main" href={booking}>Book a call</a>
+      <h2>Or find me here</h2><ul>{social.map((s) => <li><a href={s.href} rel="me">{s.name}</a></li>)}</ul>
+      <h2>For the companies</h2><ul>{Object.values(companies).map((c) => <li><a href={c.href}>{c.name}</a></li>)}</ul></div>
+  </section>
+</Base>
+<style>
+  .pickr { display: grid; grid-template-columns: 1.7fr 1fr; gap: 3.5rem clamp(2rem, 7vw, 8rem); margin-top: 3.5rem; align-items: start; }
+  details { border-top: 2px solid var(--line); } details:last-child { border-bottom: 2px solid var(--line); } summary { cursor: pointer; list-style: none; padding: 1.2rem 0 .9rem; font-size: clamp(1.6rem, 3.4vw, 2.9rem); font-weight: 700; line-height: 1.05; transition: transform .45s var(--ease); } summary::-webkit-details-marker { display: none; } summary:hover { transform: translateX(.2em); } details[open] { border-top: 7px solid var(--accent); }
+  details div { display: grid; gap: .9rem; padding-bottom: 1.8rem; }
+  .side { display: grid; gap: 1rem; justify-items: start; } .side h2 { font-size: 1.5rem; letter-spacing: 0; } .side h2:not(:first-child) { margin-top: 1.4rem; } .side ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .2rem 1.5rem; } .side ul a { display: inline-block; padding: .45rem 0; }
+  @media (max-width: 860px) { .pickr { grid-template-columns: minmax(0, 1fr); } .side { order: -1; } }
+</style>

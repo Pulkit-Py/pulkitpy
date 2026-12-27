@@ -1,0 +1,41 @@
+---
+import Terminal from "./Terminal.astro"
+import { booking, more, nav, url } from "../data/site"
+import { places } from "../lib/commands"
+---
+<dialog id="palette" aria-label="Search this site">
+  <input type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" aria-label="Search pages and projects" placeholder="Go to a page or project" autocomplete="off" spellcheck="false" />
+  <ul id="palette-list" class="options" role="listbox" aria-label="Results">
+    <li role="option" id="p-term" data-act="terminal" aria-selected="false"><span>Open the terminal</span><span class="soft">Action</span></li>
+    <li role="option" id="p-theme" data-act="theme" aria-selected="false"><span>Switch light and dark</span><span class="soft">Action</span></li>
+    {places.map((p, i) => <li role="option" id={`p-${i}`} data-href={p.href} aria-selected="false"><span>{p.name}</span><span class="soft">{p.hint}</span></li>)}
+  </ul>
+  <p class="none" hidden>Nothing matches. Try "mail", "deploy" or "contact".</p>
+</dialog>
+
+<dialog id="menu" aria-label="Menu">
+  <button type="button" data-close>Close</button>
+  <nav aria-label="All pages"><ul class="big">{[{ name: "Home", href: "/" }, ...nav, ...more].map((n) => <li><a href={url(n.href)}>{n.name}</a></li>)}</ul></nav>
+  <a class="button main" href={booking}>Book a call</a>
+</dialog>
+
+<dialog id="terminal" aria-label="Terminal"><button type="button" data-close>Close</button><Terminal id="t-overlay" /></dialog>
+
+<style>
+  dialog { border: 0; padding: 0; color: var(--text); background: var(--ground); }
+  dialog::backdrop { background: rgb(0 0 0 / .6); }
+  #palette { width: min(40rem, calc(100vw - 2rem)); margin-top: 14vh; box-shadow: 0 0 0 1px var(--line); }
+  input { width: 100%; border: 0; border-bottom: 2px solid var(--accent); background: none; padding: 1.2rem 1.3rem 1rem; font-size: 1.35rem; outline: none; }
+  input::placeholder { color: var(--soft); opacity: 1; }
+  .options { max-height: min(24rem, 52vh); overflow-y: auto; }
+  .options li { display: flex; justify-content: space-between; gap: 1rem; padding: .75rem 1.3rem .6rem; cursor: pointer; }
+  .options li[hidden] { display: none; }
+  .options [aria-selected="true"] { background: var(--fill); color: var(--on-fill); }
+  .none { padding: 1.2rem 1.3rem; }
+  #menu { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 1.2rem var(--gutter) 2rem; }
+  #menu[open] { display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; }
+  .big { columns: 1; } .big a { display: block; font-size: clamp(1.6rem, 5.4dvh, 2.6rem); line-height: 1.24; font-weight: 700; text-decoration: none; }
+  [data-close] { align-self: flex-end; min-height: 2.75rem; padding: 0 .4rem; background: none; border: 0; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
+  #terminal { width: min(58rem, calc(100vw - 2rem)); background: none; overflow: visible; }
+  #terminal [data-close] { color: #141414; background: var(--paper); padding: 0 1rem; display: block; margin-left: auto; }
+</style>

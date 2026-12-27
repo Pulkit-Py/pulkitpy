@@ -1,0 +1,19 @@
+---
+import Base from "../../layouts/Base.astro"
+import Ecosystem from "../../components/Ecosystem.astro"
+import { companies, url } from "../../data/site"
+---
+<Base title="Products" description="The product ecosystem Pulkit Saini helps build: Py Connects, QMessage, GatiQ Rewards and Py School, with Py HR and Q-Compliance in development." crumbs={[["Products", "/products/"]]}>
+  <div class="page wrap intro"><h1>Products, and how they connect</h1><p class="lead">Two sister companies, one engineering culture. What we learn on a client project becomes a product, and the product makes the next project faster.</p></div>
+  <section class="section wrap" aria-label="Product map"><Ecosystem /></section>
+  <section class="section band"><div class="wrap two">
+    <div><h2>{companies.pds.name}</h2><p class="lead">Software and marketing for schools, shops, manufacturers and startups since 2017. My teams have delivered 100+ projects for 50+ clients.</p><p><a href={companies.pds.href}>Visit Py Digital Solution</a></p></div>
+    <ul class="does">{[["Websites and stores", "Fast on Indian mobile networks"], ["Custom software, ERP and CRM", "Stock, billing and approvals in one place"], ["Mobile apps", "From first build to store release"], ["AI and automation", "Chatbots and tools that read documents"], ["Cloud and security", "Hosting, backups and reviews"], ["IoT", "Programming for connected devices"], ["Branding and marketing", "Design, SEO, ads and video"]].map(([a, b]) => <li><strong>{a}</strong><span class="soft">{b}</span></li>)}</ul>
+  </div></section>
+  <section class="section wrap"><div class="head"><h2>What an open gate promises</h2><p class="lead">People can sign up and use the product today. Anything still being built is marked that way, here and on the company sites.</p></div><p><a href={url("/engineering/")}>See how these systems are designed</a></p></section>
+</Base>
+<style>
+  .two { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(2rem, 7vw, 8rem); } .two > div { display: grid; gap: 1.4rem; align-content: start; }
+  .does li { display: grid; grid-template-columns: 1.1fr 1fr; gap: 1rem; padding: .95rem 0 .75rem; border-bottom: 1px solid var(--line); } .does strong { font-size: 1.2rem; line-height: 1.25; }
+  @media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } .does li { grid-template-columns: 1fr; gap: .1rem; } }
+</style>

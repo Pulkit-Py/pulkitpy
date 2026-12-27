@@ -1,0 +1,110 @@
+---
+import { Image } from "astro:assets"
+import connects from "../assets/logos/py-connects.svg?url"
+import qm from "../assets/logos/q-message.svg?url"
+import qr from "../assets/logos/q-reward.png"
+import ps from "../assets/logos/py-school.png"
+import Gate from "./Gate.astro"
+import { companies, makers, mapOrder, url } from "../data/site"
+const logos: Record<string, any> = { "py-connects": connects, qmessage: qm, "gatiq-rewards": qr, "py-school": ps }
+const order = ["gatiq", "pds"] as const
+const list = mapOrder(), first = "py-connects"
+---
+<div class="eco" data-eco>
+  <svg class="lines" aria-hidden="true"></svg>
+  <ul class="sources">
+    {order.map((c) => <li data-company={c}><a href={companies[c].href}><strong>{companies[c].name}</strong></a><span>{companies[c].role}</span></li>)}
+  </ul>
+  <div class="gates" role="tablist" aria-label="Products" aria-orientation="vertical">
+    {list.map((p) => (
+      <button type="button" role="tab" id={`tab-${p.id}`} aria-controls={`panel-${p.id}`} aria-selected={p.id === first ? "true" : "false"} tabindex={p.id === first ? 0 : -1} data-from={p.by.join(" ")} data-product={p.id} data-status={p.status}>
+        <span class="pname">{p.name}</span><Gate status={p.status} />
+      </button>
+    ))}
+  </div>
+  <div class="panels">
+    {list.map((p) => (
+      <section role="tabpanel" id={`panel-${p.id}`} aria-labelledby={`tab-${p.id}`} data-open={p.id === first ? "" : undefined}>
+        <span class="anchor" id={p.id}></span>
+        {logos[p.id] && (typeof logos[p.id] === "string" ? <img class="logo" src={logos[p.id]} alt="" width="44" height="44" /> : <Image class="logo" src={logos[p.id]} alt="" height={88} />)}
+        <h3>{p.line}</h3>
+        <p class="by">By {makers(p.by)}</p>
+        <p class="soft">{p.detail}</p>
+        {p.parts.length > 0 && <ul class="parts">{p.parts.map((part, k) => <li style={`--k:${k}`}><Gate status={part.status} label={false} /><div><strong>{part.name}</strong>{part.status !== "live" && <em>In development</em>}<span>{part.line}</span></div></li>)}</ul>}
+        <p class="go">{p.work && <a href={url(`/work/${p.work}/`)}>Read the {p.name} case study</a>}{p.href && <a href={p.href}>{p.status === "live" ? `Visit ${p.name}` : `See the announcement`}</a>}</p>
+      </section>
+    ))}
+  </div>
+</div>
+<ul class="key" aria-label="What the gates mean">
+  <li><Gate status="live" /><span>People can use it today</span></li>
+  <li><Gate status="building" /><span>Announced and being built</span></li>
+</ul>
+<script>
+  import { channels } from "../scripts/channels"
+  document.querySelectorAll<HTMLElement>("[data-eco]").forEach((eco) => {
+    const tabs = [...eco.querySelectorAll<HTMLButtonElement>("[role=tab]")]
+    const water = channels(eco.querySelector<SVGSVGElement>(".lines")!, () => {
+      const all = tabs.flatMap((t) => t.dataset.from!.split(" ").map((c) => ({ from: eco.querySelector(`[data-company=${c}]`)!, to: t as Element, key: `${c}>${t.dataset.product}` })))
+      const open = tabs.find((t) => t.ariaSelected === "true")!
+      const parts = [...eco.querySelectorAll(`#panel-${open.dataset.product} .parts .gate`)]
+      return innerWidth > 1100 ? [...all, ...parts.map((p, i) => ({ from: open as Element, to: p, key: `part-${i}` }))] : []
+    })
+    function pick(tab: HTMLButtonElement, focus = false) {
+      tabs.forEach((t) => { t.setAttribute("aria-selected", String(t === tab)); t.tabIndex = t === tab ? 0 : -1; eco.querySelector(`#panel-${t.dataset.product}`)!.toggleAttribute("data-open", t === tab) })
+      if (focus) tab.focus()
+      water.draw()
+      water.light((key) => key.startsWith("part-") || key.endsWith(">" + tab.dataset.product))
+    }
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => pick(t))
+      t.addEventListener("keydown", (event) => {
+        const to = { ArrowDown: i + 1, ArrowUp: i - 1, ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[event.key]
+        if (to !== undefined) { event.preventDefault(); pick(tabs[(to + tabs.length) % tabs.length], true) }
+      })
+    })
+    const wanted = tabs.find((t) => "#" + t.dataset.product === location.hash)
+    addEventListener("hashchange", () => { const t = tabs.find((x) => "#" + x.dataset.product === location.hash); if (t) pick(t) })
+    document.fonts.ready.then(() => requestAnimationFrame(() => pick(wanted ?? tabs.find((t) => t.ariaSelected === "true")!)))
+  })
+</script>
+<style is:global>
+  .eco { position: relative; display: grid; grid-template-columns: minmax(12rem, .8fr) minmax(16rem, 1fr) minmax(24rem, 1.7fr); gap: clamp(3.5rem, 7vw, 8rem); align-items: center; }
+  .eco .lines { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; }
+  .eco .lines path { fill: none; stroke: var(--line); stroke-width: 7; }
+  .eco .lines .run { stroke: transparent; }
+  .eco .lines .run.on { stroke: var(--accent); stroke-dasharray: 26 9; animation: run 1.1s linear infinite; }
+  @keyframes run { to { stroke-dashoffset: -35; } }
+  .eco .sources { display: grid; gap: clamp(6rem, 16vw, 13rem); position: relative; }
+  .eco .sources li { display: grid; border-left: 7px solid var(--accent); padding: .4rem 1rem .2rem; background: var(--ground); width: fit-content; padding-right: 1.2rem; }
+  .eco .sources a { font-size: 1.5rem; line-height: 1.15; } .eco .sources span { color: var(--soft); }
+  .eco .gates { display: grid; gap: .65rem; position: relative; }
+  .eco [role="tab"] { display: flex; justify-content: space-between; align-items: center; gap: .8rem; text-align: left; min-height: 4rem; padding: .5rem 1.1rem .35rem; background: var(--ground); border: 2px solid var(--line); transition: background-color .3s, color .3s, border-color .3s; }
+  .eco [role="tab"]:hover { border-color: var(--accent); }
+  .eco [role="tab"][aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-fill); }
+  .eco [role="tab"][aria-selected="true"] .water { fill: var(--on-fill); }
+  .eco .pname { white-space: nowrap; font-size: 1.2rem; font-weight: 650; } .eco [role="tab"] .status { font-size: .98rem; }
+  .eco .panels { position: relative; display: grid; }
+  .eco .panels section { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity .35s; align-self: center; }
+  .eco .panels [data-open] { visibility: visible; opacity: 1; }
+  html:not(.js) .eco .panels { gap: 3rem; } html:not(.js) .eco .panels section { grid-area: auto; visibility: visible; opacity: 1; }
+  .eco .anchor { position: absolute; top: -30vh; }
+  .eco .logo { width: auto; height: 2.75rem; margin-bottom: 1rem; background: #fff; padding: .3rem; border-radius: 3px; }
+  .eco h3 { font-size: clamp(1.5rem, 2.1vw, 2rem); margin-bottom: .6rem; max-width: 24em; }
+  .eco .by { font-weight: 600; margin-bottom: .3rem; }
+  .eco .parts { display: grid; grid-template-columns: 1fr; gap: .55rem; margin: 1.5rem 0 0; }
+  .eco .parts li { display: flex; gap: .8rem; align-items: center; } .eco .parts .status { background: var(--ground); }
+  .eco .parts div { display: flex; flex-wrap: wrap; column-gap: .7rem; line-height: 1.3; } .eco .parts span:last-child { color: var(--soft); }
+  .eco .parts em { font-style: normal; font-weight: 600; background: var(--fill); color: var(--on-fill); padding: .12em .5em 0; font-size: .85em; }
+  .eco .go { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; margin-top: 1.5rem; font-weight: 600; } .eco .go a { padding: .4rem 0; }
+  .key { display: flex; flex-wrap: wrap; gap: .7rem 2.6rem; margin-top: 3rem; padding-top: 1.3rem; border-top: 1px solid var(--line); font-size: 1rem; } .key li { display: flex; gap: .8rem; flex-wrap: wrap; } .key li > span:last-child { color: var(--soft); }
+  @media (max-width: 1100px) {
+    .eco { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 2rem 3rem; } .eco .sources { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: 1.5rem; } .eco .lines { display: none; } .eco { align-items: start; }
+  }
+  @media (max-width: 760px) {
+    .eco { grid-template-columns: minmax(0, 1fr); gap: 1.8rem; } .eco .sources { gap: .8rem; } .eco .sources a { font-size: 1.15rem; } .eco .sources li { padding-inline: .7rem; font-size: .98rem; width: auto; }
+    .eco .gates { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; } .eco [role="tab"] { flex-direction: column; align-items: flex-start; justify-content: center; gap: .2rem; min-height: 5rem; padding: .7rem .9rem; } .eco .pname { font-size: 1.12rem; }
+    .eco .panels section:not([data-open]) { display: none; }
+  }
+  @media (max-width: 380px) { .eco [role="tab"] { padding-inline: .6rem; } .eco [role="tab"] .status { font-size: .9rem; gap: .35rem; } .eco .pname { font-size: 1.02rem; } }
+</style>

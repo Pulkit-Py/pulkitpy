@@ -1,0 +1,21 @@
+---
+const { id } = Astro.props
+---
+<div class="term" data-terminal>
+  <div class="out" role="log" aria-live="polite" aria-label="Terminal output" tabindex="0"><p>Welcome. Type <button type="button" data-run="help">help</button> to see what you can ask, or press Tab to complete a word.</p></div>
+  <form><label for={id}><span class="sr">Terminal command</span><span aria-hidden="true">visitor@pulkit ~ $</span></label><input id={id} type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" /></form>
+  <div class="quick" aria-label="Suggested commands" role="group">{["about", "products", "projects", "skills", "github", "contact"].map((c) => <button type="button" data-run={c}>{c}</button>)}</div>
+</div>
+<style is:global>
+  .term { background: var(--ground); color: var(--text); font: 400 .95rem/1.6 ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace; border: 1px solid var(--line); }
+  .term .out { height: min(24rem, 52vh); overflow-y: auto; padding: 1.3rem 1.4rem .6rem; overflow-wrap: anywhere; scrollbar-color: var(--line) transparent; }
+  .term .out p, .term .out pre { margin: 0 0 .7rem; font: inherit; white-space: pre-wrap; }
+  .term .cmd { color: var(--text); font-weight: 700; }
+  .term .out a, .term .out button { color: var(--text); background: none; border: 0; padding: 0; font: inherit; text-decoration: underline; text-underline-offset: .2em; }
+  .term dl { display: grid; grid-template-columns: minmax(8rem, auto) 1fr; gap: .15rem 1.4rem; margin: 0 0 .9rem; } .term dt { font-weight: 700; } .term dd { margin: 0; }
+  .term form { display: flex; gap: .8rem; padding: .6rem 1.4rem 1rem; align-items: center; } .term label { color: var(--text); white-space: nowrap; }
+  .term input { flex: 1; min-width: 0; background: none; border: 0; color: var(--text); font: inherit; min-height: 2.4rem; caret-color: var(--text); }
+  .term input:focus-visible { outline: none; box-shadow: 0 2px var(--accent); }
+  .term .quick { display: flex; flex-wrap: wrap; gap: 0; border-top: 1px solid var(--line); } .term .quick button { flex: 1; min-height: 2.9rem; padding: 0 1rem; background: none; border: 0; border-right: 1px solid var(--line); color: var(--text); font: inherit; } .term .quick button:last-child { border: 0; } .term .quick button:hover { color: var(--on-fill); background: var(--fill); }
+  @media (max-width: 760px) { .term input { font-size: 16px; } .term dl { grid-template-columns: 1fr; gap: 0; } .term dd { margin-bottom: .5rem; } .term .quick button { flex: 1 0 33%; border-bottom: 1px solid var(--line); } }
+</style>

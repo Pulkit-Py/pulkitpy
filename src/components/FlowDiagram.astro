@@ -1,0 +1,87 @@
+---
+// Draws a system from src/data/diagrams.ts twice: across for wide screens, and
+// down for phones. The steps are ordinary text, so they work without scripts.
+import { diagrams, type Node } from "../data/diagrams"
+const { name, title } = Astro.props as { name: keyof typeof diagrams; title?: string }
+const d = diagrams[name]
+const small: Record<string, [number, number]> = name === "agent" ? { model: [1, 1], tool: [2, 2], engine: [2, 0], out: [3, 0] } : name === "campaign" ? { team: [4, 0], again: [3, 2] } : {}
+
+function layout(tall: boolean) {
+  const nh = tall ? 46 : 64
+  const nw = tall ? Math.floor((344 - (d.rows - 1) * 8) / d.rows) : 178
+  const gx = tall ? nw + 8 : Math.max(214, 1010 / (d.cols - 1) - 10), gy = tall ? 92 : 104
+  const spot = (n: Node) => {
+    const [c, r] = tall ? (small[n.id] ?? n.at) : n.at
+    return tall ? { x: r * gx + 3, y: c * gy + 3 } : { x: c * gx + 3, y: r * gy + 3 }
+  }
+  const nodes = d.nodes.map((n) => ({ ...n, ...spot(n) }))
+  const get = (id: string) => nodes.find((n) => n.id === id)!
+  const edges = d.edges.map(([a, b]) => {
+    const p = get(a), q = get(b)
+    const twin = d.edges.some(([x, y]) => x === b && y === a) ? (a < b ? 14 : -14) : 0
+    const cx = (n: { x: number }) => n.x + nw / 2, cy = (n: { y: number }) => n.y + nh / 2
+    const gapX = Math.abs(p.x - q.x) - nw, gapY = Math.abs(p.y - q.y) - nh
+    const across = tall ? gapY < 12 : gapX > 12
+    let path
+    if (across) {
+      const dir = q.x > p.x ? 1 : -1
+      const x1 = cx(p) + dir * nw / 2, x2 = cx(q) - dir * nw / 2, y1 = cy(p) + twin, y2 = cy(q) + twin, m = (x1 + x2) / 2
+      path = `M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}`
+    } else {
+      const dir = q.y > p.y ? 1 : -1
+      const y1 = cy(p) + dir * nh / 2, y2 = cy(q) - dir * nh / 2, x1 = cx(p) + twin, x2 = cx(q) + twin, m = (y1 + y2) / 2
+      path = `M${x1} ${y1}C${x1} ${m} ${x2} ${m} ${x2} ${y2}`
+    }
+    return { id: `${a}-${b}`, path: path.replace(/\d+\.\d+/g, (n) => (+n).toFixed(1)) }
+  })
+  const width = Math.max(...nodes.map((n) => n.x)) + nw + 3, height = Math.max(...nodes.map((n) => n.y)) + nh + 3
+  return { tall, nw, nh, nodes, edges, width, height }
+}
+const views = [layout(false), layout(true)]
+---
+<figure class="flow" data-flow={JSON.stringify(d.scenarios)}>
+  <div class="pick" role="group" aria-label={title ? `${title}: choose what happens` : "Choose what happens"}>
+    {d.scenarios.map((s, i) => <button type="button" data-scenario={i} aria-pressed={i === 0 ? "true" : "false"}>{s.name}</button>)}
+  </div>
+  <div class="stage">
+    {views.map((v) => (
+      <svg class={v.tall ? "tall" : "wide"} viewBox={`0 0 ${v.width} ${v.height}`} role="img" aria-label={d.alt}>
+        {v.edges.map((e) => <g data-edge={e.id}><path class="bed" d={e.path} /><path class="fill" d={e.path} pathLength="1" /></g>)}
+        {v.nodes.map((n) => (
+          <g data-node={n.id} class:list={["node", n.kind]} transform={`translate(${n.x.toFixed(1)} ${n.y})`}>
+            {n.kind === "store" ? <path class="box" d={`M0 9q0-9 ${v.nw / 2}-9t${v.nw / 2} 9V${v.nh - 9}q0 9-${v.nw / 2} 9T0 ${v.nh - 9}z`} /> : <path class="box" d={`M0 0H${v.nw - 14}L${v.nw} 14V${v.nh}H0z`} />}
+            <text x={v.nw / 2} y={v.nh / 2 + (n.sub && !v.tall ? -4 : 6)} class="name" style={v.tall ? `font-size:${d.rows > 3 ? 12.5 : 14}px` : undefined}>{n.label}</text>
+            {n.sub && !v.tall && <text x={v.nw / 2} y={v.nh / 2 + 17} class="sub">{n.sub}</text>}
+          </g>
+        ))}
+        <circle class="petal" r={v.tall ? 6 : 8} cx="-30" cy="-30" />
+      </svg>
+    ))}
+  </div>
+  <ol class="steps">{d.scenarios[0].steps.map((s) => <li data-end={s.end}>{s.text}</li>)}</ol>
+</figure>
+<script>import { mountFlows } from "../scripts/flow"; mountFlows()</script>
+<style is:global>
+  .flow { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(16rem, 1fr); gap: 1.6rem clamp(2rem, 4vw, 4rem); align-items: start; }
+  .flow .pick { grid-column: 1 / -1; display: flex; flex-wrap: wrap; border-bottom: 2px solid var(--line); }
+  .flow .pick button { min-height: 3rem; padding: .3rem 1.1rem 0; border: 0; background: none; margin-bottom: -2px; border-bottom: 5px solid transparent; font-weight: 550; color: var(--soft); }
+  .flow .pick button:hover { color: var(--text); }
+  .flow .pick [aria-pressed="true"] { color: var(--text); border-color: var(--fill); }
+  .flow svg { width: 100%; height: auto; overflow: visible; } .flow .tall { display: none; }
+  .flow .bed { fill: none; stroke: var(--line); stroke-width: 9; }
+  .flow .fill { fill: none; stroke: var(--accent); stroke-width: 9; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .flow .box { fill: var(--ground); stroke: var(--line); stroke-width: 2; transition: stroke .3s, fill .3s; }
+  .flow .stop .box { stroke-dasharray: 5 5; }
+  .flow .name { font-size: 18px; font-weight: 600; text-anchor: middle; fill: var(--text); } .flow .sub { font-size: 14px; text-anchor: middle; fill: var(--soft); }
+  .flow .on .box { stroke: var(--accent); stroke-width: 3; }
+  .flow .end-ok .box { fill: var(--accent); } .flow .end-ok text { fill: var(--on-fill); }
+  .flow .end-stop .box { stroke: var(--accent); stroke-width: 5; stroke-dasharray: 9 6; }
+  .flow .petal { fill: var(--ground); stroke: var(--accent); stroke-width: 4; }
+  .flow .steps { padding: 0; margin: 0; list-style: none; counter-reset: s; display: grid; gap: .3rem; }
+  .flow .steps li { counter-increment: s; padding: .55rem 0 .55rem 2.1rem; position: relative; line-height: 1.4; transition: color .3s; }
+  .flow .steps li::before { content: counter(s); position: absolute; left: 0; font-weight: 700; color: var(--accent); }
+  .flow[data-running] .steps li:not(.past) { color: var(--soft); opacity: .55; }
+  .flow .steps [data-end] { font-weight: 600; }
+  @media (max-width: 900px) { .flow { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 760px) { .flow .wide { display: none; } .flow .tall { display: block; max-width: 24rem; margin-inline: auto; } .flow .pick button { padding-inline: .7rem; } }
+</style>

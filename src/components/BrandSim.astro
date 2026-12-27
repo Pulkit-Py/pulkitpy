@@ -1,0 +1,28 @@
+---
+const brands = ["Brand A", "Brand B", "Brand C"]
+---
+<div class="bs" data-brand>
+  <div class="src"><h3>Platform default</h3><div class="swatches" role="group" aria-label="Platform colour">{["#c54e1b", "#0a665e", "#3b4cb8"].map((c, i) => <button type="button" data-default={c} aria-pressed={i === 0 ? "true" : "false"} style={`--c:${c}`}><span class="sr">{["Orange", "Green", "Blue"][i]}</span></button>)}</div></div>
+  <ul>{brands.map((b, i) => <li data-own={i === 1 ? "#7a1f52" : ""}><div class="card"><strong>{b}</strong><span>120 points</span></div><label><input type="checkbox" checked={i === 1} /> Use its own colour</label><p class="soft"></p></li>)}</ul>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>("[data-brand]").forEach((box) => {
+    const own = ["#1d5f8a", "#7a1f52", "#6b5a00"]
+    let base = "#c54e1b"
+    const draw = () => box.querySelectorAll<HTMLElement>("li").forEach((li, i) => {
+      const on = li.querySelector("input")!.checked
+      li.style.setProperty("--c", on ? own[i] : base)
+      li.querySelector("p")!.textContent = on ? "Stored by the brand" : "Empty, so it follows the platform"
+    })
+    box.querySelectorAll<HTMLButtonElement>("[data-default]").forEach((b, _, all) => b.addEventListener("click", () => { base = b.dataset.default!; all.forEach((x) => x.setAttribute("aria-pressed", String(x === b))); draw() }))
+    box.addEventListener("change", draw); draw()
+  })
+</script>
+<style is:global>
+  .bs { display: grid; grid-template-columns: minmax(12rem, .6fr) 2fr; gap: 2rem 4rem; align-items: center; } .bs h3 { margin-bottom: 1rem; }
+  .bs .swatches { display: flex; gap: .7rem; } .bs .swatches button { width: 3.2rem; height: 3.2rem; border: 3px solid var(--ground); background: var(--c); outline: 2px solid var(--line); } .bs .swatches [aria-pressed="true"] { outline: 4px solid var(--fill); }
+  .bs ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; } .bs li { display: grid; gap: .6rem; align-content: start; }
+  .bs .card { background: var(--c, #c54e1b); color: #fff; min-height: 9rem; padding: 1.1rem 1.2rem; display: flex; flex-direction: column; justify-content: space-between; transition: background-color .5s; } .bs .card strong { font-size: 1.3rem; }
+  .bs label { display: flex; gap: .6rem; align-items: center; min-height: 2.6rem; font-weight: 550; } .bs input { width: 1.25rem; height: 1.25rem; accent-color: var(--accent); } .bs p { font-size: 1rem; }
+  @media (max-width: 760px) { .bs { grid-template-columns: 1fr; } .bs ul { grid-template-columns: 1fr; } .bs .card { min-height: 5.5rem; } }
+</style>

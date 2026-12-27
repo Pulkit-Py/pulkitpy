@@ -1,0 +1,20 @@
+---
+import { getCollection } from "astro:content"
+import Base from "../../layouts/Base.astro"
+import { url } from "../../data/site"
+const posts = (await getCollection("blog")).sort((a, b) => +b.data.date - +a.data.date || a.id.localeCompare(b.id))
+const topics = ["All posts", ...new Set(posts.map((p) => p.data.topic))]
+---
+<Base title="Blog" description="Blog posts by Pulkit Saini on engineering decisions, written around code you can read." crumbs={[["Blog", "/blog/"]]}>
+  <div class="page wrap intro"><h1>Notes from the work</h1><p class="lead">Short pieces about one decision at a time, with the code beside them.</p></div>
+  <section class="section wrap" aria-label="Articles"><div class="filter" role="group" aria-label="Filter by topic">{topics.map((t, i) => <button type="button" aria-pressed={i === 0 ? "true" : "false"} data-topic={t}>{t}</button>)}</div><ul class="posts">{posts.map((p) => <li data-post={p.data.topic}><h2><a href={url(`/blog/${p.id}/`)}>{p.data.title}</a></h2><div><p class="lead">{p.data.description}</p><p class="soft">{p.data.date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}, {p.data.minutes} minute read. {p.data.topic}.</p></div></li>)}</ul><p><a href={url("/rss.xml")}>Follow with RSS</a></p></section>
+</Base>
+<script>
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-topic]")]
+  buttons.forEach((b, i) => b.addEventListener("click", () => {
+    buttons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)))
+    document.querySelectorAll<HTMLElement>("[data-post]").forEach((li) => (li.hidden = i > 0 && li.dataset.post !== b.dataset.topic))
+  }))
+</script>
+<style>.filter { display: flex; flex-wrap: wrap; } .filter button { min-height: 3rem; padding: 0 .9rem; border: 0; border-bottom: 5px solid transparent; background: none; font-weight: 550; } .filter [aria-pressed="true"] { border-color: var(--fill); } li[hidden] { display: none; }
+  li { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1.5rem 4rem; padding: 2.6rem 0 2.2rem; border-top: 2px solid var(--line); } li div { display: grid; gap: .8rem; align-content: start; } h2 a { text-decoration: none; } h2 a:hover { text-decoration: underline; text-decoration-color: var(--accent); } @media (max-width: 860px) { li { grid-template-columns: minmax(0, 1fr); } }</style>

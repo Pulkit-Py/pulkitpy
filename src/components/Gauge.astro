@@ -1,0 +1,61 @@
+---
+// A year of GitHub contributions, drawn as a river's water level.
+import data from "../data/github.json"
+const W = 1200, H = 300, L = 44, B = 34, T = 14
+const weeks = data.weeks
+const max = Math.ceil(Math.max(...weeks.map((w) => w.count)) / 25) * 25
+const x = (i: number) => L + (i / (weeks.length - 1)) * (W - L - 6), y = (v: number) => T + (1 - v / max) * (H - T - B)
+const line = weeks.map((w, i) => i === 0 ? `M${x(0).toFixed(1)} ${y(w.count).toFixed(1)}` : (() => { const m = (x(i - 1) + x(i)) / 2; return `C${m.toFixed(1)} ${y(weeks[i - 1].count).toFixed(1)} ${m.toFixed(1)} ${y(w.count).toFixed(1)} ${x(i).toFixed(1)} ${y(w.count).toFixed(1)}` })()).join("")
+const area = `${line}V${y(0)}H${x(0)}Z`
+const ticks = Array.from({ length: max / 25 + 1 }, (_, i) => i * 25)
+const month = (d: string) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" })
+const day = (d: string) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+const months = weeks.map((w, i) => ({ i, m: month(w.start) })).filter((v, k, a) => k > 0 && v.m !== a[k - 1].m && v.i < weeks.length - 1)
+const peak = weeks.reduce((a, w, i) => (w.count > weeks[a].count ? i : a), 0)
+---
+<figure class="gauge" data-gauge={JSON.stringify(weeks.map((w) => [day(w.start), w.count, +x(weeks.indexOf(w)).toFixed(1), +y(w.count).toFixed(1)]))}>
+  <figcaption><strong>{data.contributions} contributions in the last year</strong><span class="soft">Counted by GitHub each week. {data.privateContributions > 0 && `${data.privateContributions} of them are in private repositories.`}</span></figcaption>
+  <div class="plot" tabindex="0" role="slider" aria-label="Contributions by week. Use the arrow keys to move through the year." aria-valuemin={1} aria-valuemax={weeks.length} aria-valuenow={peak + 1} aria-valuetext={`Week of ${day(weeks[peak].start)}: ${weeks[peak].count} contributions`}>
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+      {ticks.map((t) => <line x1={L} x2={W} y1={y(t)} y2={y(t)} class="grid" vector-effect="non-scaling-stroke" />)}
+      <path class="area" d={area} /><path class="top-line" d={line} vector-effect="non-scaling-stroke" />
+      <line class="cursor" y1={T} y2={y(0)} x1={x(peak)} x2={x(peak)} vector-effect="non-scaling-stroke" />
+    </svg>
+    {ticks.map((t) => <span class="tick" style={`top:${(y(t) / H) * 100}%`}>{t}</span>)}
+    {months.map((m, k) => <span class:list={["month", { odd: k % 2 }]} style={`left:${(x(m.i) / W) * 100}%`}>{m.m}</span>)}
+    <span class="dot" style={`left:${(x(peak) / W) * 100}%;top:${(y(weeks[peak].count) / H) * 100}%`}></span>
+    <output class="tip" style={`left:${(x(peak) / W) * 100}%`}><strong>{weeks[peak].count}</strong> in the week of {day(weeks[peak].start)}</output>
+  </div>
+  <details><summary>See the numbers as a table</summary><div class="scroll" tabindex="0" role="region" aria-label="Weekly contributions"><table><thead><tr><th scope="col">Week starting</th><th scope="col">Contributions</th></tr></thead><tbody>{weeks.map((w) => <tr><td>{day(w.start)}</td><td>{w.count}</td></tr>)}</tbody></table></div></details>
+</figure>
+<script>
+  document.querySelectorAll<HTMLElement>("[data-gauge]").forEach((g) => {
+    const data: [string, number, number, number][] = JSON.parse(g.dataset.gauge!)
+    const plot = g.querySelector<HTMLElement>(".plot")!, tip = g.querySelector<HTMLElement>(".tip")!, dot = g.querySelector<HTMLElement>(".dot")!, cursor = g.querySelector(".cursor")!
+    let at = +plot.getAttribute("aria-valuenow")! - 1
+    const show = (i: number) => {
+      at = Math.max(0, Math.min(data.length - 1, i))
+      const [when, n, x, y] = data[at]
+      cursor.setAttribute("x1", String(x)); cursor.setAttribute("x2", String(x))
+      dot.style.left = `${x / 12}%`; dot.style.top = `${y / 3}%`
+      const strong = document.createElement("strong"); strong.textContent = String(n)
+      tip.replaceChildren(strong, ` in the week of ${when}`)
+      place()
+      plot.setAttribute("aria-valuenow", String(at + 1)); plot.setAttribute("aria-valuetext", `Week of ${when}: ${n} contributions`)
+    }
+    const place = () => { const w = plot.clientWidth, half = tip.offsetWidth / 2; tip.style.left = `${Math.max(half, Math.min(w - half, (data[at][2] / 1200) * w))}px` }
+    plot.addEventListener("pointermove", (e) => { const b = plot.getBoundingClientRect(); show(Math.round((((e.clientX - b.left) / b.width) * 1200 - 44) / 1150 * (data.length - 1))) })
+    plot.addEventListener("keydown", (e) => { const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: data.length - 1 }[e.key]; if (to !== undefined) { e.preventDefault(); show(to) } })
+    new ResizeObserver(place).observe(plot)
+  })
+</script>
+<style is:global>
+  .gauge { display: grid; gap: 3.6rem; } .gauge figcaption { display: grid; gap: .2rem; } .gauge figcaption strong { font-size: 1.5rem; line-height: 1.2; }
+  .gauge .plot { position: relative; height: clamp(13rem, 26vw, 20rem); touch-action: pan-y; } .gauge svg { width: 100%; height: 100%; }
+  .gauge .grid { stroke: var(--line); } .gauge .area { fill: var(--accent); opacity: .28; } .gauge .top-line { fill: none; stroke: var(--accent); stroke-width: 3; } .gauge .cursor { stroke: var(--text); }
+  .gauge .tick, .gauge .month { position: absolute; font-size: .85rem; line-height: 1; color: var(--soft); } .gauge .tick { left: 0; transform: translateY(-110%); } .gauge .month { bottom: .35rem; transform: translateX(-50%); }
+  .gauge .dot { position: absolute; width: 15px; height: 15px; margin: -7.5px; border-radius: 50%; background: var(--ground); border: 4px solid var(--accent); }
+  .gauge .tip { position: absolute; bottom: 100%; transform: translateX(-50%); background: var(--fill); color: var(--on-fill); padding: .45rem .8rem .25rem; white-space: nowrap; font-size: 1rem; }
+  .gauge summary { font-family: inherit; cursor: pointer; padding: .5rem 0; width: fit-content; } .gauge details { margin-top: -2.4rem; } .gauge .scroll { max-height: 18rem; overflow: auto; } .gauge table { border-collapse: collapse; } .gauge th, .gauge td { text-align: left; padding: .35rem 2rem .3rem 0; border-bottom: 1px solid var(--line); }
+  @media (max-width: 760px) { .gauge .month.odd { display: none; } }
+</style>

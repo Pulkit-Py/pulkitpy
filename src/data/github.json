@@ -1,0 +1,472 @@
+{
+ "fetched": "2026-12-27",
+ "followers": 35,
+ "contributions": 617,
+ "privateContributions": 467,
+ "weeks": [
+  {
+   "start": "2025-12-28",
+   "count": 0
+  },
+  {
+   "start": "2026-01-04",
+   "count": 1
+  },
+  {
+   "start": "2026-01-11",
+   "count": 7
+  },
+  {
+   "start": "2026-01-18",
+   "count": 0
+  },
+  {
+   "start": "2026-01-25",
+   "count": 4
+  },
+  {
+   "start": "2026-02-01",
+   "count": 2
+  },
+  {
+   "start": "2026-02-08",
+   "count": 9
+  },
+  {
+   "start": "2026-02-15",
+   "count": 2
+  },
+  {
+   "start": "2026-02-22",
+   "count": 5
+  },
+  {
+   "start": "2026-03-01",
+   "count": 0
+  },
+  {
+   "start": "2026-03-08",
+   "count": 0
+  },
+  {
+   "start": "2026-03-15",
+   "count": 2
+  },
+  {
+   "start": "2026-03-22",
+   "count": 0
+  },
+  {
+   "start": "2026-03-29",
+   "count": 0
+  },
+  {
+   "start": "2026-04-05",
+   "count": 0
+  },
+  {
+   "start": "2026-04-12",
+   "count": 0
+  },
+  {
+   "start": "2026-04-19",
+   "count": 0
+  },
+  {
+   "start": "2026-04-26",
+   "count": 0
+  },
+  {
+   "start": "2026-05-03",
+   "count": 0
+  },
+  {
+   "start": "2026-05-10",
+   "count": 0
+  },
+  {
+   "start": "2026-05-17",
+   "count": 0
+  },
+  {
+   "start": "2026-05-24",
+   "count": 0
+  },
+  {
+   "start": "2026-05-31",
+   "count": 1
+  },
+  {
+   "start": "2026-06-07",
+   "count": 40
+  },
+  {
+   "start": "2026-06-14",
+   "count": 9
+  },
+  {
+   "start": "2026-06-21",
+   "count": 13
+  },
+  {
+   "start": "2026-06-28",
+   "count": 22
+  },
+  {
+   "start": "2026-07-05",
+   "count": 1
+  },
+  {
+   "start": "2026-07-12",
+   "count": 3
+  },
+  {
+   "start": "2026-07-19",
+   "count": 2
+  },
+  {
+   "start": "2026-07-26",
+   "count": 26
+  },
+  {
+   "start": "2026-08-02",
+   "count": 0
+  },
+  {
+   "start": "2026-08-09",
+   "count": 8
+  },
+  {
+   "start": "2026-08-16",
+   "count": 3
+  },
+  {
+   "start": "2026-08-23",
+   "count": 1
+  },
+  {
+   "start": "2026-08-30",
+   "count": 15
+  },
+  {
+   "start": "2026-09-06",
+   "count": 19
+  },
+  {
+   "start": "2026-09-13",
+   "count": 0
+  },
+  {
+   "start": "2026-09-20",
+   "count": 27
+  },
+  {
+   "start": "2026-09-27",
+   "count": 3
+  },
+  {
+   "start": "2026-10-04",
+   "count": 9
+  },
+  {
+   "start": "2026-10-11",
+   "count": 9
+  },
+  {
+   "start": "2026-10-18",
+   "count": 7
+  },
+  {
+   "start": "2026-10-25",
+   "count": 36
+  },
+  {
+   "start": "2026-11-01",
+   "count": 12
+  },
+  {
+   "start": "2026-11-08",
+   "count": 17
+  },
+  {
+   "start": "2026-11-15",
+   "count": 2
+  },
+  {
+   "start": "2026-11-22",
+   "count": 79
+  },
+  {
+   "start": "2026-11-29",
+   "count": 93
+  },
+  {
+   "start": "2026-12-06",
+   "count": 19
+  },
+  {
+   "start": "2026-12-13",
+   "count": 31
+  },
+  {
+   "start": "2026-12-20",
+   "count": 62
+  },
+  {
+   "start": "2026-12-27",
+   "count": 16
+  }
+ ],
+ "repos": [
+  {
+   "name": "universal-cicd",
+   "description": "Push to GitHub, deploy on your own server. A small, zero-dependency webhook receiver with a durable queue.",
+   "url": "https://github.com/Pulkit-Py/universal-cicd",
+   "stars": 0,
+   "forks": 0,
+   "language": "JavaScript",
+   "created": "2026-12-27",
+   "pushed": "2026-12-27"
+  },
+  {
+   "name": "postman2openapi",
+   "description": "Convert Postman collections to OpenAPI 3.0 specs in YAML or JSON with Python",
+   "url": "https://github.com/Pulkit-Py/postman2openapi",
+   "stars": 1,
+   "forks": 2,
+   "language": "Python",
+   "created": "2025-05-04",
+   "pushed": "2026-12-26"
+  },
+  {
+   "name": "pyforgeai",
+   "description": "Lightweight async Python framework for building AI agents, with tools, memory and support for OpenAI, Anthropic, Gemini, Ollama, DeepSeek and Grok",
+   "url": "https://github.com/Pulkit-Py/pyforgeai",
+   "stars": 1,
+   "forks": 0,
+   "language": "Python",
+   "created": "2026-02-23",
+   "pushed": "2026-12-26"
+  },
+  {
+   "name": "geopointdb",
+   "description": "Offline city-to-coordinates lookup for Python, backed by SQLite with 220,000+ world cities",
+   "url": "https://github.com/Pulkit-Py/geopointdb",
+   "stars": 1,
+   "forks": 0,
+   "language": "Python",
+   "created": "2025-09-12",
+   "pushed": "2026-12-26"
+  },
+  {
+   "name": "pulkit-py",
+   "description": "My GitHub profile README",
+   "url": "https://github.com/Pulkit-Py/pulkit-py",
+   "stars": 1,
+   "forks": 0,
+   "language": null,
+   "created": "2021-05-12",
+   "pushed": "2026-12-26"
+  },
+  {
+   "name": "Stock-Exchange-Prediction",
+   "description": "XGBoost notebook that models closing prices of 23 Indian (NSE) stocks from historical data",
+   "url": "https://github.com/Pulkit-Py/Stock-Exchange-Prediction",
+   "stars": 1,
+   "forks": 0,
+   "language": "Jupyter Notebook",
+   "created": "2021-12-30",
+   "pushed": "2026-12-26"
+  },
+  {
+   "name": "jarvis-2.0",
+   "description": "Voice assistant for Windows in Python: web search, news, email, stock prices and system info",
+   "url": "https://github.com/Pulkit-Py/jarvis-2.0",
+   "stars": 1,
+   "forks": 0,
+   "language": "Python",
+   "created": "2020-11-24",
+   "pushed": "2026-12-26"
+  },
+  {
+   "name": "Face_mask_detection",
+   "description": "Real-time face mask detection from a webcam using OpenCV Haar cascades",
+   "url": "https://github.com/Pulkit-Py/Face_mask_detection",
+   "stars": 1,
+   "forks": 0,
+   "language": "Python",
+   "created": "2020-06-03",
+   "pushed": "2026-12-26"
+  },
+  {
+   "name": "Pulkit-Py.github.io",
+   "description": "My GitHub Pages site",
+   "url": "https://github.com/Pulkit-Py/Pulkit-Py.github.io",
+   "stars": 1,
+   "forks": 0,
+   "language": null,
+   "created": "2023-03-17",
+   "pushed": "2025-09-28"
+  },
+  {
+   "name": "water-sort-",
+   "description": "Water sort puzzle game in plain HTML, CSS and JavaScript",
+   "url": "https://github.com/Pulkit-Py/water-sort-",
+   "stars": 1,
+   "forks": 0,
+   "language": "JavaScript",
+   "created": "2021-05-12",
+   "pushed": "2023-12-05"
+  },
+  {
+   "name": "DataScience",
+   "description": "Beginner NumPy and pandas examples in Python",
+   "url": "https://github.com/Pulkit-Py/DataScience",
+   "stars": 1,
+   "forks": 0,
+   "language": "Python",
+   "created": "2023-07-22",
+   "pushed": "2023-08-06"
+  },
+  {
+   "name": "voice_bot",
+   "description": "Simple Python voice bot that listens, replies aloud, searches Wikipedia and opens websites",
+   "url": "https://github.com/Pulkit-Py/voice_bot",
+   "stars": 1,
+   "forks": 0,
+   "language": "Python",
+   "created": "2020-06-27",
+   "pushed": "2023-04-19"
+  },
+  {
+   "name": "Python-Open-CV",
+   "description": "Hand-tracking experiments with OpenCV: a virtual painter and drag-and-drop using finger gestures",
+   "url": "https://github.com/Pulkit-Py/Python-Open-CV",
+   "stars": 1,
+   "forks": 0,
+   "language": "Python",
+   "created": "2022-09-21",
+   "pushed": "2022-09-21"
+  },
+  {
+   "name": "R-Tutorial",
+   "description": "R practice scripts, assignments and sample datasets",
+   "url": "https://github.com/Pulkit-Py/R-Tutorial",
+   "stars": 1,
+   "forks": 0,
+   "language": "R",
+   "created": "2022-09-21",
+   "pushed": "2022-09-21"
+  },
+  {
+   "name": "AMAZON_BEST_SELLING_BOOK_PREDICTION",
+   "description": "Exploratory data analysis of Amazon bestselling books with pandas and seaborn",
+   "url": "https://github.com/Pulkit-Py/AMAZON_BEST_SELLING_BOOK_PREDICTION",
+   "stars": 1,
+   "forks": 0,
+   "language": "Jupyter Notebook",
+   "created": "2021-12-30",
+   "pushed": "2022-01-04"
+  },
+  {
+   "name": "FLIGHT_PREDICTION",
+   "description": "Jupyter notebook project working with flight data in pandas",
+   "url": "https://github.com/Pulkit-Py/FLIGHT_PREDICTION",
+   "stars": 1,
+   "forks": 0,
+   "language": "Jupyter Notebook",
+   "created": "2021-12-30",
+   "pushed": "2021-12-30"
+  },
+  {
+   "name": "Create-Wordlist",
+   "description": "Python command-line tool that generates every character combination within a length range",
+   "url": "https://github.com/Pulkit-Py/Create-Wordlist",
+   "stars": 1,
+   "forks": 0,
+   "language": "Python",
+   "created": "2021-09-08",
+   "pushed": "2021-09-08"
+  },
+  {
+   "name": "pulkitpy",
+   "description": "Source of my personal portfolio website",
+   "url": "https://github.com/Pulkit-Py/pulkitpy",
+   "stars": 1,
+   "forks": 0,
+   "language": "CSS",
+   "created": "2021-05-10",
+   "pushed": "2021-06-09"
+  },
+  {
+   "name": "cowin-tracker",
+   "description": "2021 script that checked CoWIN for COVID-19 vaccine slots by PIN code and sent desktop alerts",
+   "url": "https://github.com/Pulkit-Py/cowin-tracker",
+   "stars": 1,
+   "forks": 0,
+   "language": "Python",
+   "created": "2021-05-19",
+   "pushed": "2021-05-20"
+  },
+  {
+   "name": "battleship_game",
+   "description": "Battleship browser game with single-player and real-time multiplayer modes, using Node.js and Socket.IO",
+   "url": "https://github.com/Pulkit-Py/battleship_game",
+   "stars": 1,
+   "forks": 0,
+   "language": "JavaScript",
+   "created": "2021-04-05",
+   "pushed": "2021-04-05"
+  },
+  {
+   "name": "Raster_to_vector_open_cv",
+   "description": "Apply a cartoon effect to images with Python and OpenCV",
+   "url": "https://github.com/Pulkit-Py/Raster_to_vector_open_cv",
+   "stars": 1,
+   "forks": 0,
+   "language": "Python",
+   "created": "2021-03-06",
+   "pushed": "2021-03-06"
+  },
+  {
+   "name": "Control-Laptop-Using_Mobile",
+   "description": "Control a laptop from a phone over the local network with Python sockets",
+   "url": "https://github.com/Pulkit-Py/Control-Laptop-Using_Mobile",
+   "stars": 1,
+   "forks": 0,
+   "language": "Python",
+   "created": "2020-12-18",
+   "pushed": "2020-12-18"
+  },
+  {
+   "name": "number_plate_recognition",
+   "description": "Read vehicle number plates from an RTSP camera stream and save them to CSV, using the Plate Recognizer API",
+   "url": "https://github.com/Pulkit-Py/number_plate_recognition",
+   "stars": 1,
+   "forks": 0,
+   "language": "Python",
+   "created": "2020-11-08",
+   "pushed": "2020-11-10"
+  },
+  {
+   "name": "Ctricks",
+   "description": "Small C and C++ practice programs",
+   "url": "https://github.com/Pulkit-Py/Ctricks",
+   "stars": 1,
+   "forks": 0,
+   "language": "C++",
+   "created": "2020-08-24",
+   "pushed": "2020-08-24"
+  },
+  {
+   "name": "8-bit_game",
+   "description": "Small 2D arcade game built with Python and Pygame",
+   "url": "https://github.com/Pulkit-Py/8-bit_game",
+   "stars": 1,
+   "forks": 0,
+   "language": "Python",
+   "created": "2020-06-07",
+   "pushed": "2020-06-07"
+  }
+ ]
+}
