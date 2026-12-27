@@ -34,7 +34,7 @@ const checks = {
     assert.match(await q.locator("[data-lane=done]").innerText(), new RegExp(`${sha}[\\s\\S]*Gave up after 3`)); assert.notEqual(await q.locator("[data-lane=run] code").innerText(), sha)
   },
   "theme switches and is remembered": async () => {
-    const p = await open("/about/"); await p.click("[data-theme-toggle]"); await p.waitForTimeout(900); assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), "dark"); await p.reload(); assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), "dark")
+    const p = await open("/about/"); await p.click("[data-theme-toggle]"); await p.waitForTimeout(900); assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), "light"); await p.reload(); assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), "light")
   },
   "work filter, skill map and chart respond": async () => {
     const p = await open("/work/"); await p.click("[data-topic=AI]"); await p.waitForTimeout(500); assert.equal(await p.locator(".list li:visible").count(), 1)

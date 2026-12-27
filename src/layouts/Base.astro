@@ -23,7 +23,7 @@ const graph = [
 const here = (href: string) => Astro.url.pathname.startsWith(url(href))
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -38,9 +38,9 @@ const here = (href: string) => Astro.url.pathname.startsWith(url(href))
     <link rel="icon" href={url("/favicon.svg")} type="image/svg+xml" /><link rel="apple-touch-icon" href={url("/apple-touch-icon.png")} />
     <link rel="alternate" type="application/rss+xml" title="Blog by Pulkit Saini" href={url("/rss.xml")} />
     <link rel="preload" href={url("/fonts/poppins-700.woff2")} as="font" type="font/woff2" crossorigin /><link rel="preload" href={url("/fonts/outfit.woff2")} as="font" type="font/woff2" crossorigin />
-    <meta name="theme-color" content="#fafafa" />
+    <meta name="theme-color" content="#141414" />
     <script is:inline>
-      (() => { let t; try { t = localStorage.theme } catch {} document.documentElement.dataset.theme = t === "dark" ? "dark" : "light"; document.documentElement.classList.add("js") })()
+      (() => { let t; try { t = localStorage.theme } catch {} document.documentElement.dataset.theme = t === "light" ? "light" : "dark"; document.documentElement.classList.add("js") })()
     </script>
     <script is:inline type="application/ld+json" set:html={JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c")} />
     <slot name="head" />
