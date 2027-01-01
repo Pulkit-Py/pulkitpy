@@ -1,6 +1,6 @@
 <a href="https://pulkit-py.github.io/pulkitpy/"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.svg">
-  <img src="docs/banner-light.svg" width="100%" alt="Pulkit Saini. I don't just write code. I build technology ecosystems. Water flows around the name, carrying marigolds.">
+  <img src="docs/banner-light.svg" width="100%" alt="Pulkit Saini. I don't just write code. I build technology ecosystems. Water flows around the name, carrying technology icons.">
 </picture></a>
 
 <div align="center">
@@ -17,7 +17,7 @@ The source of my personal website: the products I help build, how they are desig
 
 Py Digital Solution's head office is in Roorkee, where the Ganges Canal carries one river to many fields. That is a good picture of a technology ecosystem, so the site is built from it.
 
-- **The current** on the home page is steered around the letters, the portrait and your pointer. Click it to float a marigold.
+- **The current** on the home page is steered around the letters, the portrait and your pointer. Icons from my tech stack float past on it, and a click adds another.
 - **The gates** show product status. Open is live, closed is still being built.
 - **The journey** is a river that widens as new skills and companies join it.
 

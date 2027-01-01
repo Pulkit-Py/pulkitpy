@@ -1,10 +1,6 @@
 ---
+// A product's status: a full dot for live, an empty ring for in development.
 import { statusText, type Status } from "../data/site"
 const { status, label = true } = Astro.props as { status: Status; label?: boolean }
 ---
-<span class="status">
-  <svg class="gate" data-gate={status} viewBox="0 0 22 22" aria-hidden="true">
-    <rect class="water" x="4" y="11" width="14" height="9" /><path class="post" d="M3 1v20M19 1v20" /><rect class="leaf" x="4" y="11" width="14" height="4" />
-  </svg>
-  {label && statusText[status]}
-</span>
+<span class="status"><i class="dot" data-is={status} />{label && statusText[status]}</span>

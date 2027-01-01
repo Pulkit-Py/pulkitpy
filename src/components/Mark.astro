@@ -9,4 +9,5 @@
   .flower { animation: drop .5s 1s cubic-bezier(.2, 1.6, .4, 1) both; transform-origin: 22.6px 26.4px; }
   @keyframes draw { from { stroke-dashoffset: 1; } }
   @keyframes drop { from { transform: translate(0, -9px) scale(0); } }
+  @media (prefers-reduced-motion: reduce) { .mark path, .flower { animation: none; } }
 </style>

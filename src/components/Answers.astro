@@ -1,0 +1,18 @@
+---
+// Short answers to the questions people type about Pulkit, from src/data/seo.ts.
+import { answers } from "../data/seo"
+import { url } from "../data/site"
+---
+<section class="section wrap">
+  <h2>Quick answers</h2>
+  <div class="all">{answers.map((x, i) => <details name="answers" open={!i}><summary><h3>{x.q}</h3></summary><div class="a"><p>{x.a}</p><p><a href={url(x.link[1])}>{x.link[0]}</a></p></div></details>)}</div>
+</section>
+<style>
+  section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 2rem clamp(2rem, 6vw, 7rem); align-items: start; }
+  details { border-top: 1px solid var(--line); } details:last-child { border-bottom: 1px solid var(--line); }
+  summary { display: grid; grid-template-columns: 1fr 1.5rem; gap: 1.5rem; align-items: center; padding: 1.35rem 0; cursor: pointer; list-style: none; } summary::-webkit-details-marker { display: none; }
+  h3 { font-size: clamp(1.2rem, 1.9vw, 1.6rem); line-height: 1.25; }
+  summary::after { content: ""; width: 1.5rem; height: 1.5rem; background: linear-gradient(var(--accent), var(--accent)) center / 100% 4px no-repeat, linear-gradient(var(--accent), var(--accent)) center / 4px 100% no-repeat; transition: transform .35s var(--ease); } details[open] summary::after { background-size: 100% 4px, 0 0; transform: rotate(180deg); }
+  .a { display: grid; gap: .7rem; padding: 0 3rem 1.7rem 0; font-size: 1.2rem; line-height: 1.5; max-width: 46rem; } .a a { display: inline-block; padding: .3rem 0; font-weight: 600; }
+  @media (max-width: 860px) { section { grid-template-columns: minmax(0, 1fr); } .a { padding-right: 0; } }
+</style>

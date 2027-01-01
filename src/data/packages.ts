@@ -1,0 +1,1 @@
+export const packageInstalls: Record<string, string> = { "universal-cicd": "npm install -g universal-cicd", pyforgeai: "pip install pyforgeai", postman2openapi: "pip install postman2openapi", geopointdb: "pip install geopointdb" }

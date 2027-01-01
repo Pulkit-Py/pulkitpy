@@ -1,0 +1,39 @@
+---
+// Certificates and competitions, hung from a rail. The artwork is the issuers' own.
+// The two runner-up places have no official badge, so they get a plain medal icon.
+import { Image } from "astro:assets"
+import medal from "@phosphor-icons/core/assets/fill/medal-fill.svg?raw"
+import azure from "../assets/badges/microsoft-fundamentals.svg"
+import mta from "../assets/badges/mta-security.png"
+import iitb from "../assets/badges/edupyramids.png"
+import sih from "../assets/badges/smart-india-hackathon.png"
+const badges = [
+  { name: "Azure AI Fundamentals", by: "Microsoft Certified", when: "December 2021", src: azure, drop: 3 },
+  { name: "Startup Conclave", by: "First runner-up", when: "Uttarakhand", drop: 8 },
+  { name: "Smart India Hackathon", by: "Presented five prototypes", when: "2023", src: sih, drop: 4.5 },
+  { name: "Security Fundamentals", by: "Microsoft Technology Associate", when: "March 2021", src: mta, drop: 9 },
+  { name: "Technomax 2022", by: "First runner-up", when: "RIT Roorkee", drop: 3.5 },
+  { name: "R Training", by: "Spoken Tutorial, IIT Bombay", when: "May 2022", src: iitb, drop: 7 },
+]
+---
+<section class="section wrap" data-badges>
+  <h2>Badges and awards</h2>
+  <ul>{badges.map((b) => <li style={`--drop:${b.drop}rem`}><div class="hang"><span class="ribbon" /><span class="tile"><span class="face">{b.src ? <Image src={b.src} alt="" width={240} height={240} loading="lazy" /> : <Fragment set:html={medal} />}</span></span></div><h3>{b.name}</h3><p>{b.by}</p><p class="soft">{b.when}</p></li>)}</ul>
+</section>
+<style>
+  h2 { margin-bottom: 2.4rem; }
+  ul { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; clip-path: inset(0 -1.2rem -1rem); }
+  li::before { content: ""; position: absolute; inset: 0 0 auto; height: 1rem; background: var(--accent); z-index: 1; }
+  li { position: relative; padding: .9rem .8rem 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: center; text-align: center; line-height: 1.35; }
+  .hang { display: grid; justify-items: center; transform-origin: 50% 0; margin-bottom: 1.3rem; }
+  .ribbon { width: 2.6rem; height: var(--drop); background: var(--accent); }
+  .tile, .face { clip-path: polygon(0 0, calc(100% - 1.6rem) 0, 100% 1.6rem, 100% 100%, 0 100%); }
+  .tile { width: min(10.5rem, 13vw); aspect-ratio: 1; padding: 1px; background: var(--line); }
+  .face { display: grid; place-items: center; height: 100%; background: #fff; } .face :global(img) { display: block; width: 78%; height: auto; } .face :global(svg) { width: 66%; height: auto; fill: #C54E1B; }
+  h3 { font-size: 1.2rem; line-height: 1.2; margin-bottom: .35rem; text-wrap: balance; }
+  @media (max-width: 1000px) { ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } li { padding-bottom: 2.8rem; } .tile { width: min(10rem, 24vw); } }
+  @media (max-width: 760px) { ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } li { padding-inline: .3rem; } h3 { font-size: clamp(1rem, 5vw, 1.2rem); } .tile { width: min(9rem, 34vw); } .ribbon { height: calc(var(--drop) * .6); } }
+  /* Wide screens swing them with GSAP (src/scripts/tale.ts). */
+  @supports (animation-timeline: view()) { @media (max-width: 1000px) and (prefers-reduced-motion: no-preference) { .hang { animation: swing linear both; animation-timeline: view(); animation-range: entry 0% cover 55%; } } }
+  @keyframes swing { from { transform: rotate(-4deg); } 35% { transform: rotate(3deg); } 60% { transform: rotate(-2.5deg); } 82% { transform: rotate(1deg); } }
+</style>

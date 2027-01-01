@@ -13,7 +13,7 @@ export function channels(svg: SVGSVGElement, list: () => Channel[], sticky = fal
       used.add(key)
       const x1 = a.right - box.left, y1 = a.top + a.height / 2 - box.top, x2 = b.left - box.left, y2 = b.top + b.height / 2 - box.top
       const line = (x1: number, m = (x1 + x2) / 2) => `M${x1.toFixed(1)} ${y1.toFixed(1)}C${m.toFixed(1)} ${y1.toFixed(1)} ${m.toFixed(1)} ${y2.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`
-      if (!paths.has(key)) paths.set(key, ["bed", "run"].map((name) => { const p = document.createElementNS(NS, "path"); p.classList.add(name); p.dataset.key = key; svg.append(p); return p }))
+      if (!paths.has(key)) paths.set(key, ["bed", "run"].map((name) => { const p = document.createElementNS(NS, "path"); p.classList.add(name); p.dataset.key = key; name === "bed" ? svg.prepend(p) : svg.append(p); return p })) // every resting line lies under every lit one
       const [bed, run] = paths.get(key)!
       bed.setAttribute("d", line(rest ? rest.getBoundingClientRect().right - box.left : x1)); run.setAttribute("d", line(x1))
     }

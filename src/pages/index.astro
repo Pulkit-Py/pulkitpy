@@ -1,97 +1,210 @@
 ---
 import { Image } from "astro:assets"
+import type { ImageMetadata } from "astro"
 import portrait from "../assets/pulkit.webp"
-import { getCollection } from "astro:content"
 import Base from "../layouts/Base.astro"
-import Ecosystem from "../components/Ecosystem.astro"
 import FlowDiagram from "../components/FlowDiagram.astro"
+import Answers from "../components/Answers.astro"
+import Badges from "../components/Badges.astro"
+import Posts from "../components/Posts.astro"
+import Hello from "../components/Hello.astro"
+import Path from "../components/Path.astro"
 import Gauge from "../components/Gauge.astro"
-import Shot from "../components/Shot.astro"
 import Terminal from "../components/Terminal.astro"
-import { caseById } from "../data/cases"
+import Tour from "../components/Tour.astro"
+import { siDocker, siFlask, siGithubactions, siMongodb, siNestjs, siNextdotjs, siNodedotjs, siPostgresql, siPython, siReact, siRedis, siTypescript } from "simple-icons"
+import { caseById, cases } from "../data/cases"
 import { booking, person, url } from "../data/site"
-const posts = (await getCollection("blog")).sort((a, b) => +b.data.date - +a.data.date || a.id.localeCompare(b.id)).slice(0, 3)
-const picks = ["py-connects", "py-school", "qmessage"].map(caseById)
+const shows = ["py-connects", "qmessage", "py-school", "gatiq-rewards"].map(caseById)
+const files = import.meta.glob<{ default: ImageMetadata }>("../assets/screens/*.webp", { eager: true })
+const screens = ["mail", "chat", "calendar", "meet", "drive", "docs", "sheets", "slides", "sign"].map((id) => ({ id, name: `Py ${id[0].toUpperCase()}${id.slice(1)}`, src: files[`../assets/screens/${id}.webp`].default, alt: caseById("py-connects").screens!.find((x) => x.file === id)!.alt }))
+const systems = ([["py-connects", "workplace"], ["qmessage", "campaign"], ["py-school", "school"], ["gatiq-rewards", "rewards"], ["universal-cicd", "deploy"], ["pyforgeai", "agent"]] as const).map(([id, diagram]) => ({ ...caseById(id), diagram }))
+const roles = [
+  { name: "Technical Director", at: "GatiQ", text: "I decide how our products are designed, how they are run, and what we say no to." },
+  { name: "Co-founder and CTO", at: "Py Digital Solution", text: "Registered in 2024, seven years after my first paid program." },
+  { name: "M.Tech student", at: "NIT Sikkim", text: "Artificial Intelligence, class of 2028." },
+  { name: "Open source author", at: "GitHub", text: "Four packages, free for anyone to use and change." },
+]
+const pictures = import.meta.glob<{ default: ImageMetadata }>("../assets/early/*", { eager: true })
+const early = [["voice", "A voice assistant", "tO2HdeJtfTw"], ["plates", "A number plate reader", "gTZOLaaQihs"], ["phone", "A phone that controls a laptop", "6rRnrQOvgLU"], ["billing", "A restaurant billing system", "xQLPf0uozI4"]].map(([id, name, video]) => ({ name, video, src: pictures[`../assets/early/${id}.webp`].default }))
+// Only technologies that also appear on the Expertise page.
+const tools = [siPython, siTypescript, siReact, siNextdotjs, siNodedotjs, siNestjs, siFlask, siPostgresql, siMongodb, siRedis, siDocker, siGithubactions]
+const packages = cases.filter((c) => c.kind.includes("Open source"))
 ---
 <Base title={person.name} description={person.description}>
   <section class="hero" aria-labelledby="name">
     <canvas class="water" aria-hidden="true"></canvas>
-    <canvas class="petals" aria-hidden="true"></canvas>
+    <div class="veil" aria-hidden="true"></div>
+    <canvas class="chips" aria-hidden="true"></canvas>
     <div class="who">
       <h1 id="name"><span data-stone>Pulkit</span> <span data-stone>Saini</span></h1>
       <div class="talk" data-calm><p class="say">I don't just write code. I build technology ecosystems.</p>
-      <p class="also">Technical Director at GatiQ, and co-founder and CTO of Py Digital Solution. My teams build the software that schools, manufacturers and growing companies run on.</p>
-      <div class="actions"><a class="button main" href={url("/work/")}>See the work</a><a class="button" href={booking}>Book a call</a></div>
-      <button type="button" class="offer" data-offer>Float some marigolds</button></div>
+      <p class="also">Technical Director at GatiQ. Co-founder and CTO of Py Digital Solution. I take products from the first plan to the systems people rely on.</p>
+      <div class="actions"><a class="button main" href="#products">Explore my work</a><a class="button" href={booking}>Book a call</a></div></div>
     </div>
-    <Image class="face" data-stone src={portrait} alt="Pulkit Saini in a navy suit and glasses, smiling" widths={[360, 560, 799]} sizes="(max-width: 760px) 70vw, 38vw" quality={76} loading="eager" fetchpriority="high" />
+    <Image class="face" data-stone src={portrait} alt="Pulkit Saini in a navy suit and glasses, smiling" widths={[360, 560, 800, 1024]} sizes="(max-width: 760px) 70vw, 38vw" quality={76} loading="eager" fetchpriority="high" />
   </section>
   <script>import { mountRiver } from "../scripts/river"; const hero = document.querySelector<HTMLElement>(".hero"); if (hero) mountRiver(hero)</script>
 
+
+  <nav class="home-index wrap" aria-label="Explore this homepage">
+    <a href="#products"><strong>Products</strong><span>Business tools in use</span></a>
+    <a href="#my-story"><strong>My story</strong><span>From my first chatbot</span></a>
+    <a href="#open-source"><strong>Open source</strong><span>Code you can use</span></a>
+    <a href="#writing"><strong>Writing</strong><span>Engineering decisions</span></a>
+  </nav>
+
+  <section class="section wrap show" id="products" data-show>
+    <div class="head product-head"><h2>Products I've helped build</h2><p class="lead">Software for the everyday work of teams, businesses and schools.</p></div>
+    <div class="reel">{shows.map((c) => (
+      <article id={`see-${c.id}`}>
+        <Tour id={c.id} name={c.name} />
+        <div class="cap"><div><h3>{c.name}</h3><p class="product-line">{c.line}</p><p class="product-role soft">{c.role.replace(/\.$/, "")}.</p></div>
+          <p class="read"><a href={url(`/work/${c.id}/`)}>Read the case study<span class="sr"> about {c.name}</span></a>{c.links.filter((l) => l.name.startsWith("Visit")).map((l) => <a href={l.href}>{new URL(l.href).hostname.replace("www.", "")}</a>)}</p></div>
+      </article>))}</div>
+    <p class="all"><a href={url("/work/")}>See all eight case studies</a></p>
+  </section>
+  <script>
+    import { mountVideos } from "../scripts/videos"
+    document.querySelectorAll<HTMLElement>("[data-show]").forEach(mountVideos)
+  </script>
+
+  <Hello />
+
   <section class="section wrap">
-    <div class="head"><h2>Two companies feed six products</h2><p class="lead">Open a gate to see where it leads. Each product began as a problem we kept solving for clients, one project at a time.</p></div>
-    <Ecosystem />
+    <div class="head"><h2>What I do</h2></div>
+    <ul class="roles">{roles.map((r) => <li><h3>{r.name}</h3><p class="soft">{r.at}</p><p>{r.text}</p></li>)}</ul>
   </section>
 
-  <section class="section wrap work">
-    <div class="head"><h2>What it takes to make one</h2></div>
-    {picks.map((c, i) => (
-      <article class={`pick p${i}`}>
-        <a class="shot" href={url(`/work/${c.id}/`)} tabindex="-1" aria-hidden="true"><Shot file={c.screens![0].file} alt="" /></a>
-        <div><h3><a href={url(`/work/${c.id}/`)}>{c.headline}</a></h3><p>{c.problem.split(". ").slice(0, 2).join(". ").replace(/\.?$/, ".")}</p><p class="soft">{c.name}. {c.result.split(". ")[0].replace(/\.?$/, ".")}</p></div>
-      </article>
-    ))}
-    <p class="all"><a href={url("/work/")}>See all eight case studies</a></p>
+  <Path />
+
+  <Badges />
+
+  <section class="section wrap">
+    <div class="head"><h2>What I was making in 2020</h2><p class="lead">I built these in Python and explained them on YouTube.</p></div>
+    <ul class="early">{early.map((e) => <li><a href={`https://www.youtube.com/watch?v=${e.video}`}><Image src={e.src} alt="" widths={[400, 800]} sizes="(max-width: 760px) 92vw, 46vw" quality={76} loading="lazy" /><span>{e.name}<span class="sr">, watch on YouTube</span></span></a></li>)}</ul>
+  </section>
+
+  <section class="section wrap">
+    <div class="head"><h2>What I work with</h2></div>
+    <ul class="tools">{tools.map((t) => <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d={t.path} /></svg><span>{t.title}</span></li>)}</ul>
+    <p class="all"><a href={url("/expertise/")}>See where I've used each one</a></p>
+  </section>
+
+
+  <section class="section wrap" id="open-source">
+    <div class="head"><h2>Code I share with everyone</h2><p class="lead">Four packages, free for anyone to use and change.</p></div>
+    <div class="open"><ul class="packs">{packages.map((c) => <li><h3><a href={url(`/work/${c.id}/`)}>{c.name}</a></h3><p>{c.line}</p></li>)}</ul><div><Gauge table={false} /></div></div>
+    <p class="all"><a href={url("/open-source/")}>See the open source work</a></p>
+  </section>
+
+  <section class="section wrap" id="writing">
+    <div class="head"><h2>From my blog</h2><p class="lead">One engineering decision at a time, in plain words.</p></div>
+    <Posts />
+    <p class="all"><a href={url("/blog/")}>Read all posts</a></p>
   </section>
 
   <section class="section band">
     <div class="wrap">
-      <div class="head"><h2>Follow one request through the system</h2><p class="lead">This is the shape of Py Connects. Pick what happens, and watch where it goes and where it gets stopped.</p></div>
-      <FlowDiagram name="suite" title="Py Connects" />
-      <p class="soft foot-note">A simplified simulation. It isn't connected to any real server. <a href={url("/engineering/")}>See the other systems</a></p>
+      <div class="head"><h2>How I think about systems</h2><p class="lead">Choose one and watch it run.</p></div>
+      <div class="systems" data-systems>
+        <div class="names" role="tablist" aria-label="Systems">{systems.map((c, i) => <button type="button" role="tab" id={`sys-${c.id}`} aria-controls={`run-${c.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>{c.name}</button>)}</div>
+        {systems.map((c, i) => (
+          <div class="system" role="tabpanel" id={`run-${c.id}`} aria-labelledby={`sys-${c.id}`} hidden={i > 0}>
+            <FlowDiagram name={c.diagram} title={c.name} pictures={c.diagram === "workplace" ? Object.fromEntries(screens.map((x) => [x.id, x])) : undefined} />
+            <p class="about"><a href={url(`/work/${c.id}/`)}>Read the case study<span class="sr"> about {c.name}</span></a></p>
+          </div>
+        ))}
+      </div>
+      <noscript><style is:inline>.system[hidden] { display: block !important; } .names { display: none !important; }</style></noscript>
+      <p class="soft foot-note">Simplified simulations, not real servers. <a href={url("/engineering/")}>See how these systems are designed</a></p>
     </div>
   </section>
 
-  <section class="section wrap">
-    <div class="head"><h2>Work you can read</h2><p class="lead">Most of what I build belongs to a business. These packages belong to anyone: an agent framework, a deploy server, an API converter and an offline city lookup. <a href={url("/open-source/")}>See the open source work</a></p></div>
-    <Gauge />
-  </section>
+  <script>
+    document.querySelectorAll<HTMLElement>("[data-systems]").forEach((box) => {
+      const tabs = [...box.querySelectorAll<HTMLButtonElement>(".names [role=tab]")]
+      const pick = (tab: HTMLButtonElement, focus = false) => {
+        tabs.forEach((t) => { const on = t === tab; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; box.querySelector<HTMLElement>(`#${t.getAttribute("aria-controls")}`)!.hidden = !on })
+        if (focus) tab.focus()
+      }
+      tabs.forEach((t, i) => {
+        t.addEventListener("click", () => pick(t))
+        t.addEventListener("keydown", (event) => {
+          const to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }[event.key]
+          if (to !== undefined) { event.preventDefault(); pick(tabs[(to + tabs.length) % tabs.length], true) }
+        })
+      })
+    })
+  </script>
 
-  <section class="section wrap">
-    <div class="head"><h2>From the blog</h2><p class="lead">One engineering decision at a time, in plain words.</p></div>
-    <ul class="posts">{posts.map((p) => <li><p class="soft">{p.data.topic}, {p.data.minutes} minute read</p><h3><a href={url(`/blog/${p.id}/`)}>{p.data.title}</a></h3><p>{p.data.description}</p></li>)}</ul>
-    <p class="all"><a href={url("/blog/")}>Read all posts</a></p>
-  </section>
+  <Answers />
 
   <section class="section wrap ask-me">
-    <div><h2>Prefer a command line?</h2><p class="lead">Ask the site directly. It knows the same things as the pages, and it can take you to them.</p><p class="soft">You can also press <strong data-mod>Ctrl K</strong> anywhere to jump to a page.</p></div>
+    <div><h2>Prefer a command line?</h2><p class="lead">Ask the site directly.</p><p class="soft keys">You can also press <strong data-mod>Ctrl K</strong> anywhere to jump to a page.</p></div>
     <Terminal id="t-home" />
   </section>
 </Base>
 <style>
-  .hero { position: relative; height: 100svh; min-height: 42rem; max-height: 72rem; overflow: hidden; isolation: isolate; }
-  .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; } .hero .petals { z-index: 1; pointer-events: none; }
-  .who { position: absolute; left: var(--gutter); top: 50%; transform: translateY(-46%); width: min(60%, 62rem); }
-  h1 { font-size: clamp(4rem, min(14vw, 25svh), 15.5rem); font-weight: 700; line-height: .92; letter-spacing: -.055em; margin-left: -.04em; }
+  .hero { position: relative; height: 92svh; min-height: 46rem; max-height: 68rem; overflow: hidden; isolation: isolate; }
+  .hero canvas, .hero .veil { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; } .hero .chips { pointer-events: none; }
+  .who { position: absolute; left: var(--gutter); top: 50%; transform: translateY(-44%); width: min(56%, 56rem); }
+  h1 { font-size: clamp(5rem, min(11.8vw, 22svh), 11.5rem); font-weight: 700; line-height: .92; letter-spacing: -.04em; margin-left: -.04em; }
   h1 span { display: block; width: fit-content; } 
-  .say { text-wrap: balance; font-family: "Poppins", sans-serif; color: var(--head); letter-spacing: -.02em; font-size: clamp(1.3rem, 2vw, 1.95rem); font-weight: 600; line-height: 1.15;  max-width: 24em; }
-  .also { max-width: 35rem; margin: .9rem 0 1.7rem; }
+  .say { text-wrap: balance; font-family: "Poppins", sans-serif; color: var(--head); letter-spacing: -.02em; font-size: clamp(1.3rem, 1.7vw, 1.75rem); font-weight: 600; line-height: 1.3; max-width: 24em; }
+  .whole { white-space: nowrap; } .also { max-width: min(35rem, 43vw); margin: 1rem 0 1.7rem; font-size: 1.12rem; line-height: 1.6; }
   .talk { width: fit-content; padding: 1.2rem 1.4rem .4rem 0; }
-  .hero :global(.face) { position: absolute; right: -2vw; bottom: min(-19svh, -8rem); height: clamp(43rem, 104svh, 74rem); width: auto; max-width: none; z-index: 0; filter: saturate(.92); }
-  .offer { min-height: 2.75rem; padding: 0; margin-top: .9rem; border: 0; background: none; font-weight: 600; text-decoration: underline; text-decoration-color: var(--fill); text-decoration-thickness: .16em; text-underline-offset: .3em; }
-  .work { display: grid; gap: clamp(4.5rem, 9vw, 9rem); } .work .head { margin-bottom: calc(clamp(2.5rem, 5vw, 5rem) * -1); }
-  .pick { display: grid; grid-template-columns: 1.55fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: end; } .p1 { grid-template-columns: 1fr 1.25fr; } .p1 .shot { order: 2; } .p2 { grid-template-columns: 1.25fr 1fr; padding-left: 8vw; }
-  .pick div { display: grid; gap: 1rem; } .pick h3 { font-size: clamp(1.7rem, 3vw, 2.7rem); line-height: 1.04; } .pick h3 a { text-decoration: none; } .pick h3 a:hover { text-decoration: underline; text-decoration-color: var(--accent); }
-  .shot { display: block; overflow: hidden; clip-path: polygon(0 0, calc(100% - 3.5rem) 0, 100% 3.5rem, 100% 100%, 0 100%); transition: clip-path .6s var(--ease); } .pick:hover .shot { clip-path: polygon(0 0, 100% 0, 100% 0, 100% 100%, 0 100%); }
-  .shot :global(img) { width: 100%; }
-  .all { font-size: 1.3rem; font-weight: 600; } .foot-note { margin-top: 2.5rem; }
-  .posts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 2.5rem clamp(2rem, 4vw, 4rem); margin-bottom: 2.4rem; } .posts li { display: grid; gap: .7rem; align-content: start; border-top: 7px solid var(--accent); padding-top: 1.2rem; }
-  .ask-me { display: grid; grid-template-columns: 1fr 1.5fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; } .ask-me > div:first-child { display: grid; gap: 1.2rem; } .ask-me > :global(*) { min-width: 0; }
-  @media (max-width: 1000px) { .ask-me { grid-template-columns: minmax(0, 1fr); } }
+  .hero :global(.face) { position: absolute; right: 0; --tall: clamp(38rem, min(98svh, 68vw), 68rem); --cut: calc(var(--tall) * .18); bottom: calc(var(--cut) * -1); height: var(--tall); width: auto; max-width: none; z-index: 0; filter: saturate(.92); mask-image: linear-gradient(to top, transparent var(--cut), #000 calc(var(--cut) + 11rem)); } /* fades out instead of ending in a hard line */
+  .hero .water { opacity: .52; } .hero .chips { opacity: .65; }
+  .home-index { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-block: 1.7rem; border-block: 1px solid var(--line); }
+  .home-index a { display: grid; gap: .2rem; padding: .3rem 1.5rem; border-left: 1px solid var(--line); text-decoration: none; }
+  .home-index a:first-child { border-left: 0; padding-left: 0; }
+  .home-index strong { font-family: "Poppins", sans-serif; font-size: 1.2rem; font-weight: 600; color: var(--head); }
+  .home-index span { color: var(--soft); font-size: .98rem; }
+  .home-index a:hover strong { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: .3em; }
+  .show .product-head { display: grid; grid-template-columns: 1.3fr 1fr; max-width: none; align-items: end; gap: 2rem; }
+  .product-head h2 { max-width: 12em; } .product-head .lead { max-width: 24em; color: var(--soft); }
+  .reel article { padding-bottom: 1.7rem; border-bottom: 1px solid var(--line); }
+  .cap .product-line { margin-top: .4rem; max-width: 36em; font-size: 1.12rem; }
+  .cap .product-role { margin-top: .5rem; font-size: .95rem; }
   @media (max-width: 760px) {
-    .hero { height: auto; min-height: 0; max-height: none; display: grid; padding-top: 6.2rem; overflow: clip; }
-    .who { position: static; transform: none; width: auto; padding-inline: var(--gutter); } h1 { font-size: clamp(3.6rem, 22vw, 9rem); }
-    .hero :global(.face) { position: static; height: auto; width: min(76vw, 24rem); justify-self: end; margin: 1.4rem -4vw -5rem 0; }
-    .pick, .p1, .p2 { grid-template-columns: minmax(0, 1fr); padding: 0; gap: 1.5rem; } .p1 .shot { order: 0; } .shot { clip-path: polygon(0 0, calc(100% - 2rem) 0, 100% 2rem, 100% 100%, 0 100%); }
+    .home-index { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem 1rem; }
+    .home-index a { padding: 0; border: 0; } .home-index span { font-size: .87rem; }
+    .show .product-head { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .hero .water { opacity: .32; }
+    .hero .actions { gap: .7rem; } .hero .button { padding-inline: .9rem; min-height: 3rem; font-size: .95rem; }
+  }
+  .section { margin-top: clamp(4.5rem, 8vw, 8rem); } .band { padding-block: clamp(4rem, 7vw, 7rem); }
+  .read { font-weight: 600; } .read { display: flex; flex-wrap: wrap; gap: 0 1.6rem; } .read a { display: inline-block; padding: .6rem 0; }
+  .roles { display: grid; grid-template-columns: 1fr 1fr; gap: 2.6rem clamp(2.5rem, 7vw, 8rem); } .roles li { border-top: 1px solid var(--line); padding-top: 1.4rem; display: grid; gap: .3rem; align-content: start; } .roles h3 { font-size: clamp(1.6rem, 2.7vw, 2.4rem); line-height: 1.1; } .roles p:last-child { font-size: 1.15rem; max-width: 30rem; }
+  .early { display: grid; grid-template-columns: 1fr 1fr; gap: 2.2rem clamp(1.4rem, 3vw, 3rem); } .early a { display: grid; gap: .9rem; font: 600 1.3rem/1.3 "Poppins", sans-serif; color: var(--head); text-decoration: none; } .early a:hover > span { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: .2em; } .early :global(img) { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+  .tools { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .8rem; margin-bottom: 2.2rem; } .tools li { display: grid; justify-items: center; gap: .9rem; padding: 1.7rem .5rem 1.3rem; border-bottom: 1px solid var(--line); font-weight: 550; text-align: center; transition: background-color .25s, border-color .25s, color .25s; } .tools svg { width: 2.6rem; height: 2.6rem; fill: var(--accent); transition: fill .25s; } .tools li:hover { background: var(--fill); border-color: var(--fill); color: var(--on-fill); } .tools li:hover svg { fill: var(--on-fill); }
+  .reel { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem clamp(1.4rem, 3vw, 3rem); margin-bottom: 2.4rem; }
+  .cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 2rem; margin-top: 1.3rem; } .cap > div { display: grid; gap: .3rem; } .cap h3 { font-size: clamp(1.6rem, 2.4vw, 2.2rem); }
+  /* Movement tied to the scroll bar. Browsers without it, and people who ask for less motion, see everything in place. */
+  @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
+    .early li { animation: grow linear both; animation-timeline: view(); animation-range: entry 0% cover 32%; }
+    .open :global(.gauge svg) { animation: draw linear both; animation-timeline: view(); animation-range: entry 40% cover 48%; }
+  } }
+  @keyframes rise { from { opacity: 0; transform: translateY(2.6rem); } } @keyframes grow { from { transform: scale(.86); } } @keyframes draw { from { clip-path: inset(-5% 100% -5% 0); } to { clip-path: inset(-5% -1% -5% 0); } }
+  .all { font-size: 1.3rem; font-weight: 600; } .foot-note { margin-top: 2.5rem; }
+  .names { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .6rem; margin-bottom: 1.6rem; } .names button { min-height: 3.4rem; padding: .3rem .8rem; border: 2px solid var(--line); background: none; color: var(--text); font-weight: 600; font-size: 1.08rem; transition: border-color .2s, background-color .2s; } .names button:hover { border-color: var(--accent); } .names [aria-selected="true"] { background: var(--fill); border-color: var(--fill); color: var(--on-fill); }
+  .system[hidden] { display: none; } .about { font-weight: 600; margin-top: 1.6rem; }
+  .open { display: grid; grid-template-columns: 1fr 1.7fr; gap: 3rem clamp(2.5rem, 6vw, 6rem); align-items: start; margin-bottom: 2rem; } .open > * { min-width: 0; }
+  .packs { display: grid; gap: 1.5rem; } .packs h3 { font-size: 1.5rem; } .packs h3 a { display: inline-block; padding: .4rem 0; }
+  .ask-me :global(.term .out) { height: min(17rem, 40vh); } @media (hover: none) { .keys { display: none; } }
+  .ask-me { display: grid; grid-template-columns: 1fr 1.5fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; } .ask-me > div:first-child { display: grid; gap: 1.2rem; } .ask-me > :global(*) { min-width: 0; }
+  @media (max-width: 1000px) {
+    .names { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ask-me, .open { grid-template-columns: minmax(0, 1fr); } .packs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+    /* Side by side, each in its own column, so the portrait can never cover the words. */
+    .hero { height: auto; min-height: 0; max-height: none; display: grid; grid-template-columns: 1.15fr 1fr; padding-top: 6.5rem; overflow: clip; }
+    .who { position: static; transform: none; width: auto; align-self: center; padding: 0 0 3rem var(--gutter); } h1 { font-size: 14vw; } .also { max-width: none; }
+    .hero :global(.face) { position: static; align-self: end; height: auto; width: calc(100% + 5vw); margin: 0 -4vw -6rem -1vw; --cut: 6rem; }
+  }
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: minmax(0, 1fr); padding-top: 6.2rem; }
+    .who { padding: 0 var(--gutter); } .also { font-size: 1.06rem; margin-bottom: 1.3rem; } h1 { font-size: clamp(3.6rem, 22vw, 9rem); }
+    .hero :global(.face) { width: min(76vw, 24rem); justify-self: end; margin: 1.4rem -4vw -5rem 0; --cut: 5rem; }
+    .roles, .early, .reel { grid-template-columns: minmax(0, 1fr); } .tools { grid-template-columns: repeat(3, minmax(0, 1fr)); } .names { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>

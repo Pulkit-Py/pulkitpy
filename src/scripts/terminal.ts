@@ -39,7 +39,7 @@ export function mountTerminal(box: HTMLElement, toggleTheme: () => void) {
   }
   const extra: Record<string, string> = {
     ls: "Try projects or products.", sudo: "You already have all the access there is.", exit: "Press Esc, or stay a while.",
-    pwd: "/roorkee/uttarakhand/india", whoami: "visitor", marigold: "Go to the home page and click the water.",
+    pwd: "/roorkee/uttarakhand/india", whoami: "visitor",
   }
 
   function run(line: string) {

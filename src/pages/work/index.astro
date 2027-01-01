@@ -1,16 +1,21 @@
 ---
 import Base from "../../layouts/Base.astro"
+import Shot from "../../components/Shot.astro"
+import { packageInstalls } from "../../data/packages"
 import Gate from "../../components/Gate.astro"
 import { cases } from "../../data/cases"
 import { url } from "../../data/site"
 const topics = ["Everything", "Business software", "Communication", "Automation", "AI", "Developer tools", "Education"]
 ---
-<Base title="Work" description="Case studies by Pulkit Saini: business products, AI and developer tools, with the problem, the design decisions and the architecture behind each." crumbs={[["Work", "/work/"]]}>
+<Base items={cases.map((c) => [c.name, `/work/${c.id}/`])} title="Work" description="Case studies by Pulkit Saini: business products, AI and developer tools, with the problem, the design decisions and the architecture behind each." crumbs={[["Work", "/work/"]]}>
   <div class="page wrap intro"><h1>Eight things I've helped build</h1><p class="lead">Four products that businesses use, and four packages anyone can install. Each one explains the problem, the choices and the part that was hard.</p></div>
   <section class="section wrap" aria-label="Case studies">
     <div class="filter" role="group" aria-label="Filter by topic">{topics.map((t, i) => <button type="button" aria-pressed={i === 0 ? "true" : "false"} data-topic={t}>{t}</button>)}</div>
     <p class="sr" role="status" data-count></p>
-    <ul class="list">{cases.map((c) => <li data-topics={c.topics.join("|")} style={`view-transition-name:c-${c.id}`}><a href={url(`/work/${c.id}/`)}><h2>{c.name}</h2><p>{c.line}</p><Gate status={c.status} /></a></li>)}</ul>
+    <ul class="list" data-list data-rise>{cases.map((c) => <li class:list={[c.screens ? "big" : "small"]} data-topics={c.topics.join("|")} style={`view-transition-name:c-${c.id}`}><a href={url(`/work/${c.id}/`)}>
+      <div class:list={["preview", c.screens ? "cut" : "source"]} data-drift style={c.screens && `view-transition-name:shot-${c.id}`}>{c.screens ? <Shot file={c.screens[0].file} alt={c.screens[0].alt} sizes="(max-width: 760px) 92vw, 36vw" /> : <code>{packageInstalls[c.id]}</code>}</div>
+      <div class="case-copy"><h2>{c.name}</h2><p>{c.line}</p><div class="case-meta"><span>{c.kind.join(", ")}</span><Gate status={c.status} /></div></div>
+    </a></li>)}</ul>
     <p class="soft early">Looking for the early projects? The voice assistant, number plate reader and others are in <a href={url("/experiments/")}>Experiments</a>.</p>
   </section>
 </Base>
@@ -20,16 +25,25 @@ const topics = ["Everything", "Business software", "Communication", "Automation"
     const apply = () => {
       buttons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)))
       items.forEach((li) => (li.hidden = b.dataset.topic !== "Everything" && !li.dataset.topics!.split("|").includes(b.dataset.topic!)))
+      document.querySelector("[data-list]")!.classList.toggle("few", b.dataset.topic !== "Everything")
       document.querySelector("[data-count]")!.textContent = `${items.filter((i) => !i.hidden).length} projects shown`
     }
     "startViewTransition" in document && !matchMedia("(prefers-reduced-motion: reduce)").matches ? document.startViewTransition(apply) : apply()
   }))
 </script>
 <style>
-  .filter { display: flex; flex-wrap: wrap; gap: 0 .4rem; border-bottom: 2px solid var(--line); } .filter button { min-height: 3rem; padding: .3rem .9rem 0; border: 0; border-bottom: 5px solid transparent; margin-bottom: -2px; background: none; font-weight: 550; color: var(--soft); } .filter button:hover { color: var(--text); } .filter [aria-pressed="true"] { color: var(--text); border-color: var(--fill); }
-  .list li[hidden] { display: none; }
-  .list a { display: grid; grid-template-columns: 1.25fr 1fr 9.5rem; gap: 2rem; align-items: baseline; padding: 1.7rem 0 1.2rem; border-bottom: 1px solid var(--line); text-decoration: none; position: relative; }
-  .list h2 { font-size: clamp(1.75rem, 4.4vw, 3.8rem); transition: transform .45s var(--ease); white-space: nowrap; } .list a:hover h2, .list a:focus-visible h2 { transform: translateX(.25em); }
-  .list p { font-size: 1.2rem; line-height: 1.3; } .early { margin-top: 2.4rem; }
-  @media (max-width: 860px) { .list a { grid-template-columns: 1fr; gap: .35rem; } .filter { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); } .filter button { white-space: nowrap; } }
+  .list { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(2.5rem, 4.5vw, 4.5rem) clamp(1.2rem, 2.4vw, 2.4rem); margin-top: 2.4rem; }
+  .list li { grid-column: span 5; } .list li[hidden] { display: none; }
+  .list .big:nth-child(4n + 1), .list .big:nth-child(4n) { grid-column: span 7; } .list .small { grid-column: span 3; } .list.few li { grid-column: span 6; }
+  .list a { display: grid; gap: 1.3rem; text-decoration: none; height: 100%; align-content: end; } .list .small a, .list.few a { align-content: start; }
+  .list h2 { font-size: clamp(1.7rem, 2.8vw, 2.7rem); } .small h2 { font-size: clamp(1.3rem, 1.75vw, 1.6rem); }
+  .list a:hover h2, .list a:focus-visible h2 { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: .15em; }
+  .case-copy { display: grid; gap: .6rem; } .case-copy > p { line-height: 1.45; max-width: 30em; } .big .case-copy > p { font-size: 1.2rem; }
+  .case-meta { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem 1.4rem; color: var(--soft); font-size: 1rem; }
+  .preview:not(.source) { aspect-ratio: 16 / 10; }
+  .source { background: var(--raised); min-height: 9.5rem; padding: 1.4rem; display: grid; align-items: end; border-left: 6px solid var(--accent); }
+  code { overflow-wrap: anywhere; font: 500 clamp(.95rem, 1.1vw, 1.08rem)/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--head); }
+  .early { margin-top: 3.4rem; }
+  @media (max-width: 1000px) { .list .small { grid-column: span 6; } }
+  @media (max-width: 760px) { .list, .list.few { grid-template-columns: minmax(0, 1fr); } .list li, .list .small, .list.few li, .list .big:nth-child(n) { grid-column: auto; } .source { min-height: 6rem; } }
 </style>

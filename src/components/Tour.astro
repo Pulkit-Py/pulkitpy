@@ -1,0 +1,21 @@
+---
+// A short silent recording of a product's public site (scripts/record-sites.mjs).
+// The page around it calls mountVideos from src/scripts/videos.ts.
+import { getImage } from "astro:assets"
+import type { ImageMetadata } from "astro"
+import { url } from "../data/site"
+const { id, name } = Astro.props as { id: string; name: string }
+const posters = import.meta.glob<{ default: ImageMetadata }>("../assets/posters/*", { eager: true })
+const poster = (await getImage({ src: posters[`../assets/posters/${id}.webp`].default, width: 1120, quality: 70 })).src
+---
+<div class="frame">
+  <video poster={poster} width="1120" height="700" muted loop playsinline preload="none" aria-label={`A short tour of the ${name} website`}><source src={url(`/video/${id}.webm`)} type="video/webm" /><source src={url(`/video/${id}.mp4`)} type="video/mp4" /></video>
+  <button type="button" class="play" aria-label={`Play the ${name} video`}></button>
+</div>
+<style>
+  .frame { position: relative; padding: 1px; background: var(--line); } .frame, .frame video { clip-path: polygon(0 0, calc(100% - 3.5rem) 0, 100% 3.5rem, 100% 100%, 0 100%); } .frame video { display: block; width: 100%; height: auto; aspect-ratio: 1120 / 700; object-fit: cover; }
+  .play { position: absolute; left: 1rem; bottom: 1rem; width: 3rem; height: 3rem; border: 0; background: #141414; display: grid; place-items: center; } .play::before { content: ""; width: 1rem; height: 1.1rem; background: #fafafa; clip-path: polygon(0 0, 100% 50%, 0 100%); } .play[data-on]::before { clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%); } .play:hover { background: var(--fill); } .play:focus-visible { outline-offset: -5px; outline-color: #fafafa; }
+  @media (max-width: 760px) { .frame, .frame video { clip-path: polygon(0 0, calc(100% - 2rem) 0, 100% 2rem, 100% 100%, 0 100%); } }
+  @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { .frame { animation: grow linear both; animation-timeline: view(); animation-range: entry 0% cover 32%; } } }
+  @keyframes grow { from { transform: scale(.86); } }
+</style>

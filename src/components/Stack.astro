@@ -1,0 +1,41 @@
+---
+// The live products, one large panel each. On wide screens each panel slides over the
+// last (src/scripts/tale.ts). Elsewhere they simply follow one another.
+import { Image } from "astro:assets"
+import Tour from "./Tour.astro"
+import { caseById } from "../data/cases"
+import { logos } from "../data/logos"
+import { makers, products, url } from "../data/site"
+const live = products.filter((p) => p.status === "live")
+---
+<div class="stack" data-stack>{live.map((p) => { const c = caseById(p.id); return (
+  <Fragment><span class="spot" id={`see-${p.id}`} /><article>
+    <div class="text">
+      <div class="name"><Image src={logos[p.id]} alt="" height={96} /><h2>{p.name}</h2></div>
+      <p class="line">{p.line}</p>
+      <dl><div><dt>My role</dt><dd>{c.role.replace(/\.$/, "")}.</dd></div><div><dt>Made by</dt><dd>{makers(p.by)}</dd></div></dl>
+      <ul class="chips">{p.parts.map((x) => <li>{x.name}</li>)}</ul>
+      <p class="go"><a class="button main" href={url(`/work/${p.id}/`)}>Case study<span class="sr"> about {p.name}</span></a><a href={p.href}>{new URL(p.href!).hostname.replace("www.", "")}</a></p>
+    </div>
+    <Tour id={p.id} name={p.name} />
+  </article></Fragment>) })}</div>
+<script>
+  import { mountVideos } from "../scripts/videos"
+  document.querySelectorAll<HTMLElement>("[data-stack]").forEach(mountVideos)
+</script>
+<style>
+  .spot { display: block; scroll-margin-top: -.5rem; } /* the site leaves 6rem for its header; panels rest at 5.5rem */
+  article { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: clamp(2rem, 3.4vw, 3.8rem); align-items: center; padding: clamp(1.5rem, 2.8vw, 2.8rem); margin-bottom: 2rem; background: var(--raised); border: 1px solid var(--line); }
+  .text { display: grid; gap: 1.3rem; align-content: center; }
+  .name { display: flex; align-items: center; gap: 1rem; } .name :global(img) { width: auto; height: 3.2rem; padding: .35rem; background: #fff; } h2 { font-size: clamp(2rem, 3.6vw, 3.4rem); }
+  .line { font: 600 clamp(1.2rem, 1.6vw, 1.5rem)/1.3 "Poppins", sans-serif; letter-spacing: -.01em; color: var(--head); }
+  dl { display: grid; gap: .5rem; margin: 0; } dl div { display: grid; grid-template-columns: 5.4rem 1fr; gap: 1rem; line-height: 1.4; } dt { color: var(--soft); } dd { margin: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: .45rem; } .chips li { border: 1px solid var(--line); padding: .3rem .7rem; font-size: 1rem; line-height: 1.35; }
+  .go { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.6rem; font-weight: 600; margin-top: .3rem; } .go > a:not(.button) { padding: .7rem 0; }
+  @media (max-width: 1000px) { article { grid-template-columns: minmax(0, 1fr); } article > :global(.frame) { order: -1; } }
+  /* Room for a whole panel at once, and the same conditions as src/scripts/stories.ts. */
+  @media (min-width: 1001px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    article { position: sticky; top: 5.5rem; height: calc(100vh - 7rem); max-height: 41rem; margin-bottom: 14vh; transform-origin: 50% 0; }
+    article:last-child { margin-bottom: 0; }
+  }
+</style>

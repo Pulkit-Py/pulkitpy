@@ -62,3 +62,18 @@ test("the sitemap lists every page, and the first portfolio is still there", () 
   for (const { file } of pages.filter((p) => p.file !== "404.html")) assert.ok(map.includes(`/pulkitpy/${file.replace(/index\.html$/, "")}</loc>`), file)
   assert.ok(existsSync(join(dist, "v1/index.html")) && existsSync(join(dist, "404.html")))
 })
+
+test("search engines and answer engines get complete, matching facts", () => {
+  const facts = (html) => JSON.parse(html.match(/application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@graph"]
+  for (const { file, html } of pages) {
+    const title = html.match(/<title>([^<]+)/)[1], description = html.match(/name="description" content="([^"]+)/)[1], graph = facts(html), ids = new Set(graph.map((x) => x["@id"]))
+    assert.ok(title.length <= 62, `${file}: title is ${title.length} letters`); assert.ok(description.length <= 165, `${file}: description is ${description.length} letters`)
+    assert.equal(/name="robots" content="noindex"/.test(html), file === "404.html", `${file}: robots`)
+    for (const [, id] of JSON.stringify(graph).matchAll(/\{"@id":"([^"]+)"\}/g)) assert.ok(ids.has(id), `${file}: nothing is called ${id}`)
+    const photo = graph.find((x) => x["@type"] === "Person").image; assert.ok(existsSync(join(dist, photo.split("/pulkitpy/")[1])), `${file}: ${photo}`)
+  }
+  const home = pages.find((p) => p.file === "index.html").html, seen = text(home).replace(/\s+/g, " ").replaceAll("&#39;", "'"), llms = readFileSync(join(dist, "llms.txt"), "utf8")
+  const questions = facts(home).find((x) => x["@type"] === "FAQPage").mainEntity; assert.equal(questions.length, 6)
+  for (const { name, acceptedAnswer } of questions) { assert.ok(seen.includes(name) && seen.includes(acceptedAnswer.text), `not visible on the page: ${name}`); assert.ok(llms.includes(acceptedAnswer.text), `not in llms.txt: ${name}`) }
+  for (const f of ["llms.txt", "llms-full.txt"]) for (const [, path] of readFileSync(join(dist, f), "utf8").matchAll(/https:\/\/pulkit-py\.github\.io\/pulkitpy\/([^)\s]*)/g)) assert.ok(existsSync(join(dist, path)), `${f}: ${path}`)
+})

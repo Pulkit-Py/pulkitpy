@@ -38,9 +38,10 @@ export const cases: Case[] = [
     result: "Live, with nine products in one account. ARS Creations was the first company to run on it.",
     diagram: "suite", diagramNote: "Simplified. It shows how requests travel, not the real servers.",
     screens: [
-      { file: "mail", alt: "Py Mail inbox with a new message being written" }, { file: "chat", alt: "Py Chat with a list of channels and the general channel open" },
-      { file: "calendar", alt: "Py Calendar showing a schedule" }, { file: "drive", alt: "Py Drive showing the My files folder" },
-      { file: "docs", alt: "Py Docs with a document open in the editor" }, { file: "sheets", alt: "Py Sheets with an empty spreadsheet" }, { file: "slides", alt: "Py Slides with a presentation open" },
+      { file: "mail", alt: "Py Mail with a customer's request for menu cards open beside the inbox" }, { file: "chat", alt: "Py Chat channel where a team plans the job and shares a file and a voice message" },
+      { file: "calendar", alt: "Py Calendar showing a team's working week" }, { file: "meet", alt: "Py Meet with three people in a call" },
+      { file: "drive", alt: "Py Drive with a team folder holding the quotation, agreement and photos" }, { file: "docs", alt: "Py Docs with a cafe menu open in the editor" },
+      { file: "sheets", alt: "Py Sheets adding up the cost of a printing job" }, { file: "slides", alt: "Py Slides with a three-slide presentation open" }, { file: "sign", alt: "Py Sign showing an agreement signed by both sides, with its activity log" },
     ],
     links: [{ name: "Visit Py Connects", href: "https://pyconnects.com/" }, { name: "Read how it began", href: "https://pyconnects.com/our-story" }],
   },

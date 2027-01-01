@@ -1,19 +1,60 @@
 ---
+import { Image } from "astro:assets"
+import browsers from "@phosphor-icons/core/regular/browsers.svg?raw"
+import stack from "@phosphor-icons/core/regular/stack.svg?raw"
+import mobile from "@phosphor-icons/core/regular/device-mobile.svg?raw"
+import robot from "@phosphor-icons/core/regular/robot.svg?raw"
+import shield from "@phosphor-icons/core/regular/shield-check.svg?raw"
+import cloud from "@phosphor-icons/core/regular/cloud.svg?raw"
+import database from "@phosphor-icons/core/regular/database.svg?raw"
+import headset from "@phosphor-icons/core/regular/headset.svg?raw"
+import cpu from "@phosphor-icons/core/regular/cpu.svg?raw"
+import megaphone from "@phosphor-icons/core/regular/megaphone.svg?raw"
 import Base from "../../layouts/Base.astro"
 import Ecosystem from "../../components/Ecosystem.astro"
-import { companies, url } from "../../data/site"
+import Stack from "../../components/Stack.astro"
+import gatiq from "../../assets/logos/gatiq.svg"
+import pdsDark from "../../assets/logos/py-digital-solution-dark.png"
+import pdsLight from "../../assets/logos/py-digital-solution-light.png"
+import { logos } from "../../data/logos"
+import { companies, makers, products, url } from "../../data/site"
+const live = products.filter((p) => p.status === "live"), building = products.filter((p) => p.status === "building")
+// GatiQ's list follows gatiq.in/services, Py Digital Solution's follows its own site.
+const clients = [
+  { ...companies.gatiq, marks: [gatiq], lead: "Engineering for companies in finance, healthcare, logistics, retail, education and manufacturing.", does: [
+    [stack, "Custom software", "Business systems shaped around how you work"], [mobile, "Web and mobile apps", "Fast on older phones and slow networks"], [cloud, "Cloud and DevOps", "Calm deploys, and a cloud bill you can read"],
+    [database, "Data and AI", "Reliable data first, then forecasting and answers from documents"], [shield, "Cybersecurity and compliance", "Threat modelling, testing and audit evidence"], [headset, "IT consulting and support", "Named people on call for your systems"]] },
+  { ...companies.pds, marks: [pdsDark, pdsLight], lead: "Software and marketing for schools, shops, manufacturers and startups since 2017. My teams have delivered 100+ projects for 50+ clients.", does: [
+    [stack, "Custom software, ERP and CRM", "Stock, billing and approvals in one place"], [browsers, "Websites and stores", "Fast on Indian mobile networks"], [mobile, "Mobile apps", "From first build to store release"],
+    [robot, "AI and automation", "Chatbots and tools that read documents"], [shield, "Cloud and security", "Hosting, backups and reviews"], [cpu, "IoT", "Programming for connected devices"], [megaphone, "Branding and marketing", "Design, SEO, ads and video"]] },
+]
 ---
-<Base title="Products" description="The product ecosystem Pulkit Saini helps build: Py Connects, QMessage, GatiQ Rewards and Py School, with Py HR and Q-Compliance in development." crumbs={[["Products", "/products/"]]}>
-  <div class="page wrap intro"><h1>Products, and how they connect</h1><p class="lead">Two sister companies, one engineering culture. What we learn on a client project becomes a product, and the product makes the next project faster.</p></div>
-  <section class="section wrap" aria-label="Product map"><Ecosystem /></section>
-  <section class="section band"><div class="wrap two">
-    <div><h2>{companies.pds.name}</h2><p class="lead">Software and marketing for schools, shops, manufacturers and startups since 2017. My teams have delivered 100+ projects for 50+ clients.</p><p><a href={companies.pds.href}>Visit Py Digital Solution</a></p></div>
-    <ul class="does">{[["Websites and stores", "Fast on Indian mobile networks"], ["Custom software, ERP and CRM", "Stock, billing and approvals in one place"], ["Mobile apps", "From first build to store release"], ["AI and automation", "Chatbots and tools that read documents"], ["Cloud and security", "Hosting, backups and reviews"], ["IoT", "Programming for connected devices"], ["Branding and marketing", "Design, SEO, ads and video"]].map(([a, b]) => <li><strong>{a}</strong><span class="soft">{b}</span></li>)}</ul>
+<Base title="Products" description="The product ecosystem Pulkit Saini helps build: Py Connects, QMessage, GatiQ Rewards and Py School, with Py HR and Q-Compliance in development." items={live.map((p) => [p.name, `/work/${p.id}/`])} crumbs={[["Products", "/products/"]]}>
+  <div class="page wrap intro"><h1>Products I help build</h1><p class="lead">Four are live and two are being built. At both companies, I decide how our products are designed and how they are run.</p></div>
+  <nav class="wrap jump" aria-label="Live products"><ul class="to">{live.map((p) => <li><a href={`#see-${p.id}`}><Image src={logos[p.id]} alt="" height={80} /><span>{p.name}</span></a></li>)}</ul></nav>
+  <section class="wrap panels" aria-label="Live products"><Stack /></section>
+
+  <section class="section wrap"><div class="head"><h2>Being built now</h2></div>
+    <ul class="next">{building.map((p) => <li><h3>{p.name}</h3><p class="what">{p.line}</p><p class="soft">{p.detail}</p><p><a href={p.href}>See the announcement<span class="sr"> of {p.name} by {makers(p.by)}</span></a></p></li>)}</ul>
+  </section>
+
+  <section class="section wrap"><div class="head"><h2>How they connect</h2><p class="lead">Two sister companies, one engineering culture. What we learn on a client project becomes a product, and the product makes the next project faster.</p></div>
+    <Ecosystem /><p class="after"><a href={url("/engineering/")}>See how these systems are designed</a></p></section>
+
+  <section class="section band"><div class="wrap"><div class="head"><h2>What we build for clients</h2></div>
+    <div class="two">{clients.map((c) => <div class="firm">
+      <h3>{c.marks.map((m) => <Image src={m} alt={c.name} height={139} loading="lazy" />)}</h3><p class="soft">I'm {c.role}</p><p class="what">{c.lead}</p>
+      <ul class="does">{c.does.map(([icon, a, b]) => <li><Fragment set:html={icon} /><div><strong>{a}</strong><span class="soft">{b}</span></div></li>)}</ul>
+      <p><a href={c.href}>Visit {c.name}</a></p></div>)}</div>
   </div></section>
-  <section class="section wrap"><div class="head"><h2>What an open gate promises</h2><p class="lead">People can sign up and use the product today. Anything still being built is marked that way, here and on the company sites.</p></div><p><a href={url("/engineering/")}>See how these systems are designed</a></p></section>
 </Base>
 <style>
-  .two { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(2rem, 7vw, 8rem); } .two > div { display: grid; gap: 1.4rem; align-content: start; }
-  .does li { display: grid; grid-template-columns: 1.1fr 1fr; gap: 1rem; padding: .95rem 0 .75rem; border-bottom: 1px solid var(--line); } .does strong { font-size: 1.2rem; line-height: 1.25; }
-  @media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } .does li { grid-template-columns: 1fr; gap: .1rem; } }
+  .jump ul { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 2.4rem; } .jump a { display: flex; align-items: center; gap: .8rem; min-height: 3.6rem; padding: .5rem 1.2rem .5rem .6rem; border: 1px solid var(--line); font-weight: 600; font-size: 1.15rem; text-decoration: none; transition: border-color .25s, transform .25s var(--ease); } .jump a:hover { border-color: var(--accent); transform: translateY(-3px); } .jump :global(img) { width: auto; height: 2.4rem; padding: .25rem; background: #fff; }
+  .panels { margin-top: clamp(2.5rem, 5vw, 4.5rem); }
+  .next { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.4rem, 3vw, 3rem); } .next li { display: grid; gap: .7rem; align-content: start; padding: clamp(1.6rem, 3vw, 2.8rem); border: 2px dashed var(--line); } .next h3 { font-size: clamp(1.7rem, 2.8vw, 2.5rem); } .what { font-size: 1.25rem; line-height: 1.4; } .next a { display: inline-block; padding: .7rem 0; font-weight: 600; }
+  .after { margin-top: 1.6rem; font-weight: 600; } .after a, .two p a { display: inline-block; padding: .7rem 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem clamp(2.5rem, 7vw, 8rem); } .firm { display: grid; gap: .7rem; grid-template-rows: subgrid; grid-row: span 5; align-content: start; } .firm h3 :global(img) { width: auto; height: 3.4rem; } .firm h3 :global(img + img) { display: none; } :global(html:not([data-theme="dark"])) .firm h3 :global(img:has(+ img)) { display: none; } :global(html:not([data-theme="dark"])) .firm h3 :global(img + img) { display: block; }
+  .does { display: grid; gap: 1.5rem; align-content: start; margin-top: 1.4rem; } .does li { display: grid; grid-template-columns: 2.4rem 1fr; gap: 1rem; align-items: start; } .does li div { display: grid; gap: .2rem; } .does strong { font-size: 1.2rem; line-height: 1.25; } .does :global(svg) { width: 2.4rem; height: 2.4rem; fill: var(--accent); }
+  @media (max-width: 860px) { .two, .next { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 760px) { .jump ul { display: grid; grid-template-columns: 1fr 1fr; } .jump a { font-size: 1rem; padding-right: .6rem; gap: .6rem; } }
 </style>

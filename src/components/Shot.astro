@@ -5,4 +5,4 @@ const files = import.meta.glob<{ default: ImageMetadata }>("../assets/screens/*"
 const { file, alt, sizes = "(max-width: 760px) 92vw, 60vw", eager = false } = Astro.props
 const src = Object.entries(files).find(([k]) => k.includes(`/${file}.`))![1].default
 ---
-<Image src={src} alt={alt} widths={[480, 800, 1200]} sizes={sizes} quality={72} loading={eager ? "eager" : "lazy"} />
+<Image src={src} alt={alt} widths={[480, 800, 1200, 1800]} sizes={sizes} quality={72} loading={eager ? "eager" : "lazy"} />

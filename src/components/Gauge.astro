@@ -12,6 +12,7 @@ const month = (d: string) => new Date(d + "T00:00:00Z").toLocaleDateString("en-G
 const day = (d: string) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
 const months = weeks.map((w, i) => ({ i, m: month(w.start) })).filter((v, k, a) => k > 0 && v.m !== a[k - 1].m && v.i < weeks.length - 1)
 const peak = weeks.reduce((a, w, i) => (w.count > weeks[a].count ? i : a), 0)
+const { table = true } = Astro.props as { table?: boolean } // false keeps the figures for screen readers only
 ---
 <figure class="gauge" data-gauge={JSON.stringify(weeks.map((w) => [day(w.start), w.count, +x(weeks.indexOf(w)).toFixed(1), +y(w.count).toFixed(1)]))}>
   <figcaption><strong>{data.contributions} contributions in the last year</strong><span class="soft">Counted by GitHub each week. {data.privateContributions > 0 && `${data.privateContributions} of them are in private repositories.`}</span></figcaption>
@@ -26,7 +27,7 @@ const peak = weeks.reduce((a, w, i) => (w.count > weeks[a].count ? i : a), 0)
     <span class="dot" style={`left:${(x(peak) / W) * 100}%;top:${(y(weeks[peak].count) / H) * 100}%`}></span>
     <output class="tip" style={`left:${(x(peak) / W) * 100}%`}><strong>{weeks[peak].count}</strong> in the week of {day(weeks[peak].start)}</output>
   </div>
-  <details><summary>See the numbers as a table</summary><div class="scroll" tabindex="0" role="region" aria-label="Weekly contributions"><table><thead><tr><th scope="col">Week starting</th><th scope="col">Contributions</th></tr></thead><tbody>{weeks.map((w) => <tr><td>{day(w.start)}</td><td>{w.count}</td></tr>)}</tbody></table></div></details>
+  {table ? <details><summary>See the numbers as a table</summary><div class="scroll" tabindex="0" role="region" aria-label="Weekly contributions"><table><thead><tr><th scope="col">Week starting</th><th scope="col">Contributions</th></tr></thead><tbody>{weeks.map((w) => <tr><td>{day(w.start)}</td><td>{w.count}</td></tr>)}</tbody></table></div></details> : <div class="sr"><table><thead><tr><th scope="col">Week starting</th><th scope="col">Contributions</th></tr></thead><tbody>{weeks.map((w) => <tr><td>{day(w.start)}</td><td>{w.count}</td></tr>)}</tbody></table></div>}
 </figure>
 <script>
   document.querySelectorAll<HTMLElement>("[data-gauge]").forEach((g) => {
