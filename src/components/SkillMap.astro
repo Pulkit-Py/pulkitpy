@@ -4,9 +4,9 @@ const all = Object.keys(projectNames)
 const href = (p: string) => p === "early" ? url("/experiments/") : url(`/work/${p}/`)
 ---
 <div class="sm" data-map>
-  <svg class="lines" aria-hidden="true"></svg>
+  <svg class="lines" data-wipe aria-hidden="true"></svg>
   <div class="areas">
-    {skills.map((s) => <section><h3>{s.area}</h3><ul>{s.items.map((i) => <li><button type="button" id={`s-${slug(i.name)}`} aria-pressed="false" data-projects={i.projects.join(" ")}>{i.name}<span class="sr">, used in {i.projects.map((p) => projectNames[p]).join(", ")}</span></button></li>)}</ul></section>)}
+    {skills.map((s) => <section><h2>{s.area}</h2><ul>{s.items.map((i) => <li><button type="button" id={`s-${slug(i.name)}`} aria-pressed="false" data-projects={i.projects.join(" ")}>{i.name}<span class="sr">, used in {i.projects.map((p) => projectNames[p]).join(", ")}</span></button></li>)}</ul></section>)}
   </div>
   <div class="projects"><p class="hint" role="status">Choose a technology to see where I've used it, or a project to see what's in it.</p>
     <ul>{all.map((p) => <li><button type="button" aria-pressed="false" data-project={p}>{projectNames[p]}</button><a href={href(p)}>Open<span class="sr"> {projectNames[p]}</span></a></li>)}</ul></div>
@@ -34,15 +34,16 @@ const href = (p: string) => p === "early" ? url("/experiments/") : url(`/work/${
   })
 </script>
 <style is:global>
-  .sm { position: relative; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(16rem, .7fr); gap: clamp(8rem, 18vw, 20rem); }
-  .sm .lines { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; } .sm .lines path { fill: none; stroke: var(--line); stroke-width: 1.5; opacity: .75; } .sm .lines .run { stroke: transparent; }
+  .sm { position: relative; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(16rem, .7fr); gap: clamp(6rem, 10vw, 12rem); }
+  .sm .lines { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; opacity: .7; transition: opacity .2s; } .sm .lines path { fill: none; stroke: var(--line); stroke-width: 1.5; opacity: .75; } .sm .lines .run { stroke: transparent; }
   .sm .lines .run.on { stroke: var(--accent); stroke-width: 6; opacity: 1; stroke-dasharray: 26 9; animation: run 1.1s linear infinite; }
-  .sm[data-chosen] .lines .bed { opacity: .25; }
-  .sm .areas { display: grid; gap: 1.9rem; position: relative; } .sm h3 { font-size: 1.1rem; color: var(--soft); font-weight: 550; margin-bottom: .55rem; }
+  .sm[data-chosen] .lines { opacity: 1; } .sm[data-chosen] .lines .bed { opacity: .1; }
+  .sm .areas { display: grid; gap: 1rem; position: relative; } .sm h2 { font-family: inherit; letter-spacing: 0; line-height: 1.3; font-size: 1.1rem; color: var(--soft); font-weight: 550; margin-bottom: .55rem; }
   .sm .areas ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
-  .sm button { min-height: 2.75rem; padding: .35rem .95rem .15rem; background: var(--ground); border: 2px solid var(--line); font-weight: 600; text-align: left; transition: background-color .25s, border-color .25s, color .25s, opacity .25s; } .sm button:hover { border-color: var(--accent); }
+  .sm .areas section { padding-top: 1rem; border-top: 1px solid var(--line); }
+  .sm button { min-height: 2.75rem; padding: .45rem .95rem; background: var(--ground); border: 1px solid var(--line); font-weight: 600; text-align: left; transition: background-color .25s, border-color .25s, color .25s, opacity .25s; } .sm button:hover { border-color: var(--accent); }
   .sm [data-near] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); } .sm [aria-pressed="true"] { background: var(--fill); border-color: var(--fill); color: var(--on-fill); }
   .sm[data-chosen] button:not([data-near]):not([aria-pressed="true"]) { color: var(--soft); }
-  .sm .projects { position: relative; align-self: start; position: sticky; top: 6rem; } .sm .hint { min-height: 5.2em; font-weight: 600; } .sm .projects ul { list-style: none; padding: 0; display: grid; gap: .55rem; } .sm .projects li { display: flex; gap: .9rem; align-items: center; } .sm .projects button { flex: 1; font-size: 1.15rem; min-height: 3.1rem; } .sm .projects a { padding: .6rem 0; }
-  @media (max-width: 899px) { .sm { grid-template-columns: minmax(0, 1fr); gap: 2rem; } .sm .lines { display: none; } .sm .projects { order: -1; top: 0; z-index: 2; background: var(--ground); padding-block: 1rem .8rem; border-bottom: 1px solid var(--line); margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); } .sm .hint { min-height: 3.2em; } .sm .projects ul { display: flex; overflow-x: auto; scrollbar-width: none; } .sm .projects button { font-size: 1rem; min-height: 2.75rem; white-space: nowrap; } .sm .projects a { display: none; } }
+  .sm .projects { position: relative; align-self: start; position: sticky; top: 6rem; } .sm .hint { min-height: 5.2em; font-weight: 600; } .sm .projects ul { list-style: none; padding: 0; display: grid; gap: .55rem; } .sm .projects li { position: relative; display: flex; gap: .9rem; align-items: center; } .sm .projects button { flex: 1; font-size: 1.15rem; min-height: 3.1rem; } .sm .projects a { padding: .6rem 0; }
+  @media (max-width: 899px) { .sm { grid-template-columns: minmax(0, 1fr); gap: 2rem; } .sm .lines { display: none; } .sm .projects { order: -1; top: 4.75rem; z-index: 2; background: var(--ground); padding-block: 1rem .8rem; border-bottom: 1px solid var(--line); margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); } .sm .hint { min-height: 0; margin-bottom: 1rem; font-size: 1rem; line-height: 1.4; } .sm .projects ul { display: flex; overflow-x: auto; scrollbar-width: none; } .sm .projects button { font-size: 1rem; min-height: 2.75rem; white-space: nowrap; } .sm .projects li { flex: none; gap: .5rem; } .sm .projects a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: .5rem; } }
 </style>

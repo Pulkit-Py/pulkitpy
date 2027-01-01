@@ -5,7 +5,7 @@ import { chromium } from "playwright"
 import { serve } from "./serve.mjs"
 const server = await serve(4398), origin = "http://localhost:4398/pulkitpy"
 const map = await (await fetch(`${origin}/sitemap.xml`)).text()
-const paths = [...map.matchAll(/<loc>https:\/\/[^/]+\/pulkitpy([^<]*)/g)].map((m) => m[1]).concat("/404.html")
+const paths = [...map.matchAll(/<loc>https:\/\/[^/]+\/pulkitpy([^<]*)/g)].map((m) => m[1]).concat("/404.html").filter((x) => !process.env.ONLY || x === process.env.ONLY)
 const looks = [{ width: 320, height: 640, colorScheme: "dark" }, { width: 390, height: 844, colorScheme: "light" }, { width: 820, height: 1180, colorScheme: "dark" }, { width: 1024, height: 768, colorScheme: "light" }, { width: 1440, height: 900, colorScheme: "light" }, { width: 1440, height: 900, colorScheme: "dark" }, { width: 2560, height: 1300, colorScheme: "dark" }]
 const jobs = paths.flatMap((path) => looks.map((look) => ({ path, look })))
 const faults = new Set()
@@ -28,6 +28,20 @@ await Promise.all(Array.from({ length: 5 }, async () => {
       return [...document.querySelectorAll("main *, footer *")].filter((e) => e.getBoundingClientRect().right > w + 1 && !e.closest("svg, .hero")).slice(0, 4).map((e) => e.tagName + "." + e.className).concat("scrolls sideways")
     })
     if (wide.length) faults.add(`${where}: too wide: ${wide.join(", ")}`)
+    // Text and controls that something else sits on top of, for example a photo.
+    const covered = await page.evaluate(() => [...document.querySelectorAll("main :is(h1, h2, h3, p, a, button)")].filter((e) => {
+      if (!e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || e.offsetWidth < 2 || e.closest("[aria-hidden=true], .sr, svg")) return false
+      e.scrollIntoView({ block: "center", behavior: "instant" })
+      // Only text a person can see: words meant for screen readers are clipped to one pixel.
+      // A link stretched over its whole row (a::after) is see-through, so it hides nothing.
+      const words = document.createTreeWalker(e, NodeFilter.SHOW_TEXT, (n) => n.parentElement.closest(".sr") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT), rects = []
+      while (words.nextNode()) { const range = document.createRange(); range.selectNodeContents(words.currentNode); rects.push(...range.getClientRects()) }
+      return rects.some((r) => r.width > 8 && r.height > 8 && [r.left + 3, (r.left + r.right) / 2, r.right - 3].some((x) => {
+        const y = (r.top + r.bottom) / 2, hit = document.elementFromPoint(x, y)
+        return y > 90 && y < innerHeight - 70 && hit && !e.contains(hit) && !hit.contains(e) && !(hit.matches("li a") && hit.closest("li").contains(e) && getComputedStyle(hit, "::after").position === "absolute")
+      }))
+    }).slice(0, 5).map((e) => `${e.tagName} "${e.textContent.trim().slice(0, 24)}"`))
+    if (covered.length) faults.add(`${where}: covered: ${covered.join(", ")}`)
     if (width === 390 || width === 1440) {
       const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()
       for (const v of violations) faults.add(`${where}: ${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(" ") + " " + (n.any[0]?.message ?? "").slice(0, 140)).join(" | ")}`)

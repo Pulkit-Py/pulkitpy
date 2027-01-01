@@ -1,13 +1,17 @@
 ---
 import { getCollection } from "astro:content"
+import { Image } from "astro:assets"
+import type { ImageMetadata } from "astro"
 import Base from "../../layouts/Base.astro"
 import { url } from "../../data/site"
 const posts = (await getCollection("blog")).sort((a, b) => +b.data.date - +a.data.date || a.id.localeCompare(b.id))
+const art = import.meta.glob<{ default: ImageMetadata }>("../../assets/blog/*.webp", { eager: true })
+const picture = (id: string) => art[`../../assets/blog/${id}.webp`]?.default
 const topics = ["All posts", ...new Set(posts.map((p) => p.data.topic))]
 ---
-<Base title="Blog" description="Blog posts by Pulkit Saini on engineering decisions, written around code you can read." crumbs={[["Blog", "/blog/"]]}>
+<Base items={posts.map((p) => [p.data.title, `/blog/${p.id}/`])} title="Blog" description="Blog posts by Pulkit Saini on engineering decisions, written around code you can read." crumbs={[["Blog", "/blog/"]]}>
   <div class="page wrap intro"><h1>Notes from the work</h1><p class="lead">Short pieces about one decision at a time, with the code beside them.</p></div>
-  <section class="section wrap" aria-label="Articles"><div class="filter" role="group" aria-label="Filter by topic">{topics.map((t, i) => <button type="button" aria-pressed={i === 0 ? "true" : "false"} data-topic={t}>{t}</button>)}</div><ul class="posts">{posts.map((p) => <li data-post={p.data.topic}><h2><a href={url(`/blog/${p.id}/`)}>{p.data.title}</a></h2><div><p class="lead">{p.data.description}</p><p class="soft">{p.data.date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}, {p.data.minutes} minute read. {p.data.topic}.</p></div></li>)}</ul><p><a href={url("/rss.xml")}>Follow with RSS</a></p></section>
+  <section class="section wrap" aria-label="Articles"><div class="filter" role="group" aria-label="Filter by topic">{topics.map((t, i) => <button type="button" aria-pressed={i === 0 ? "true" : "false"} data-topic={t}>{t}</button>)}</div><ul class="posts" data-rise>{posts.map((p, i) => <li data-post={p.data.topic}><a class="post-art cut" data-drift style={`view-transition-name:post-${p.id}`} href={url(`/blog/${p.id}/`)} tabindex="-1" aria-hidden="true">{picture(p.id) ? <Image src={picture(p.id)} alt="" widths={[400, 800, 1280]} sizes={i ? "(max-width: 760px) 92vw, 46vw" : "(max-width: 760px) 92vw, 56vw"} loading={i ? "lazy" : "eager"} /> : <b>{p.data.topic}</b>}</a><div class="post-copy"><h2><a href={url(`/blog/${p.id}/`)}>{p.data.title}</a></h2><p class="lead">{p.data.description}</p><p class="soft">{p.data.date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}, {p.data.minutes} minute read. {p.data.topic}.</p></div></li>)}</ul><p><a href={url("/rss.xml")}>Follow with RSS</a></p></section>
 </Base>
 <script>
   const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-topic]")]
@@ -16,5 +20,14 @@ const topics = ["All posts", ...new Set(posts.map((p) => p.data.topic))]
     document.querySelectorAll<HTMLElement>("[data-post]").forEach((li) => (li.hidden = i > 0 && li.dataset.post !== b.dataset.topic))
   }))
 </script>
-<style>.filter { display: flex; flex-wrap: wrap; } .filter button { min-height: 3rem; padding: 0 .9rem; border: 0; border-bottom: 5px solid transparent; background: none; font-weight: 550; } .filter [aria-pressed="true"] { border-color: var(--fill); } li[hidden] { display: none; }
-  li { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1.5rem 4rem; padding: 2.6rem 0 2.2rem; border-top: 2px solid var(--line); } li div { display: grid; gap: .8rem; align-content: start; } h2 a { text-decoration: none; } h2 a:hover { text-decoration: underline; text-decoration-color: var(--accent); } @media (max-width: 860px) { li { grid-template-columns: minmax(0, 1fr); } }</style>
+<style>
+  .posts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2.8rem, 5vw, 5rem) clamp(1.4rem, 3.4vw, 3.4rem); margin: 2.4rem 0 3.4rem; }
+  .posts li { display: grid; gap: 1.4rem; align-content: start; } .posts li[hidden] { display: none; }
+  .post-art { display: block; aspect-ratio: 16 / 10; } .post-art b { display: grid; place-items: center; height: 100%; background: #C54E1B; color: #fff; font: 700 clamp(4rem, 11vw, 11rem)/1 "Poppins", sans-serif; }
+  .post-copy { display: grid; gap: .8rem; }
+  h2 { font-size: clamp(1.6rem, 2.5vw, 2.3rem); line-height: 1.15; }
+  h2 a { text-decoration: none; } h2 a:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: .17em; }
+  .post-copy .lead { font-size: 1.2rem; max-width: 34em; line-height: 1.5; } .post-copy .soft { font-size: 1rem; }
+  @media (min-width: 761px) { .posts li:first-child { grid-column: 1 / -1; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(1.6rem, 4vw, 4rem); align-items: end; } .posts li:first-child h2 { font-size: clamp(2rem, 3.5vw, 3.3rem); } }
+  @media (max-width: 760px) { .posts { grid-template-columns: minmax(0, 1fr); } }
+</style>

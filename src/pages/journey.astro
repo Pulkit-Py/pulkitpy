@@ -1,24 +1,20 @@
 ---
+import { Image } from "astro:assets"
+import phone from "../assets/early/phone.webp"
+import school from "../assets/posters/py-school.webp"
+import qmessage from "../assets/posters/qmessage.webp"
 import Base from "../layouts/Base.astro"
+import { stops } from "../data/journey"
 import { url } from "../data/site"
-const stops = [
-  { year: "2017", title: "The first paid program", text: "Someone paid me for a chatbot. It was small, and it proved that software could be work.", streams: ["Python"] },
-  { year: "2020", title: "Build in public", text: "A voice assistant, a number plate reader, a phone that controls a laptop. I built them in Python and explained them on YouTube. The same year brought the first client, in digital marketing.", streams: ["Voice", "Computer vision", "Clients"], link: ["See the early projects", "/experiments/"] },
-  { year: "2021", title: "Learning the fundamentals", text: "Two Microsoft certifications, Security Fundamentals in March and Azure AI Fundamentals in December. In between, a multiplayer game and a script that watched for vaccine slots.", streams: ["Security", "Cloud"] },
-  { year: "2022", title: "On a stage", text: "First runner-up at Technomax 2022, at RIT Roorkee.", streams: [] },
-  { year: "2023", title: "From projects to a product", text: "Work starts on Py School. It is the first thing we build for many customers at once. I also present five prototypes at Smart India Hackathon.", streams: ["Education"], link: ["Read about Py School", "/work/py-school/"] },
-  { year: "2024", title: "A company on paper", text: "Py Digital Solution is registered, seven years after that first program.", streams: ["Py Digital Solution"] },
-  { year: "2025", title: "Giving some of it away", text: "postman2openapi and geopointdb are published for anyone to use.", streams: ["Open source"], link: ["See the open source work", "/open-source/"] },
-  { year: "2026", title: "Everything joins", text: "Our own products launch: QMessage and GatiQ Rewards at GatiQ, and Py Connects, built by both companies together. pyforgeai and universal-cicd join the open source packages.", streams: ["GatiQ", "AI agents", "WhatsApp"], link: ["See the products", "/products/"] },
-]
+const pictures: Record<string, typeof phone> = { "2020": phone, "2023": school, "2026": qmessage }
 ---
 <Base title="Journey" description="From a first paid chatbot in 2017 to running product companies: the story of how Pulkit Saini's work grew, year by year." crumbs={[["Journey", "/journey/"]]}>
-  <div class="page wrap intro"><h1>It started as a trickle</h1><p class="lead">A river gets wide because other streams join it. Scroll down to watch this one grow from a single program in 2017.</p></div>
+  <div class="page wrap intro"><h1>It started as a trickle</h1><p class="lead">A river gets wide because other streams join it. Scroll down to watch this one grow from a single program in 2017.</p><nav aria-label="Jump to a year"><ul class="section-links">{stops.map((s) => <li><a href={`#year-${s.year}`} aria-label={`${s.year}: ${s.title}`}>{s.year}</a></li>)}</ul></nav></div>
   <section class="section river" aria-label="Timeline" data-river>
     <svg aria-hidden="true"><defs><clipPath id="reach"><rect x="0" y="0" width="100%" height="0" /></clipPath></defs><g class="bed"></g><g class="main" clip-path="url(#reach)"></g><g class="ripples" clip-path="url(#reach)"></g></svg>
-    <ol class="wrap">{stops.map((s) => <li data-streams={s.streams.length}><div class="in">{s.streams.map((x) => <span>{x}</span>)}</div><div class="txt"><p class="yr">{s.year}</p><h2>{s.title}</h2><p>{s.text}</p>{s.link && <p class="ln"><a href={url(s.link[1])}>{s.link[0]}</a></p>}</div></li>)}</ol>
+    <ol class="wrap">{stops.map((s) => <li id={`year-${s.year}`} data-streams={s.streams.length}><div class="in">{s.streams.map((x) => <span>{x}</span>)}{pictures[s.year] && <div class="cut" data-drift><Image src={pictures[s.year]} alt={`Project work from ${s.year}`} widths={[400, 800]} sizes="(max-width: 760px) 70vw, 22vw" loading="lazy" /></div>}</div><div class="txt" data-rise><p class="yr">{s.year}</p><h2>{s.title}</h2><p>{s.text}</p>{s.link && <p class="ln"><a href={url(s.link[1])}>{s.link[0]}</a></p>}</div></li>)}</ol>
   </section>
-  <section class="wrap now"><div><h2>Now, and next</h2></div><div class="prose"><p class="lead">I split my time between two companies, and I'm studying for an M.Tech in Artificial Intelligence at NIT Sikkim, class of 2028.</p><p>Along the way I also worked as an AI full stack developer at Codespire Solution, an AI/ML developer at Abhiwan Technology and a Python developer at Kreative Minds.</p><p><a href={url("/about/")}>More about how I work</a></p></div></section>
+  <section class="wrap now"><div><h2>Now, and next</h2></div><div class="next"><p class="say" data-ink>I split my time between two companies, and I'm studying for an M.Tech in Artificial Intelligence at NIT Sikkim, class of 2028.</p><p>Along the way I also worked as an AI full stack developer at Codespire Solution, an AI/ML developer at Abhiwan Technology and a Python developer at Kreative Minds.</p><p><a href={url("/about/")}>More about how I work</a></p></div></section>
 </Base>
 <script>
   const box = document.querySelector<HTMLElement>("[data-river]")!
@@ -69,11 +65,14 @@ const stops = [
   .river { position: relative; } .river svg { position: absolute; inset: 0; width: 100%; max-width: none; } .river :global(.bed) { fill: var(--line); opacity: .45; } .river :global(.main) { fill: var(--accent); }
   .river :global(.ripples path) { fill: none; stroke: var(--ground); stroke-width: 1.5; opacity: .55; stroke-dasharray: 60 130 25 90; animation: drift 9s linear infinite; } @keyframes drift { to { stroke-dashoffset: -305; } }
   ol { position: relative; list-style: none; padding-block: 0; margin-block: 0; }
-  li { display: grid; grid-template-columns: 1fr 1.15fr; column-gap: max(20rem, 26vw); min-height: 25rem; padding-block: 1rem 4rem; }
+  ol li { display: grid; grid-template-columns: 1fr 1.15fr; column-gap: max(20rem, 26vw); min-height: 20rem; padding-block: 1rem 4rem; }
   .in { display: grid; gap: 1.1rem; align-content: start; justify-items: start; padding-top: .8rem; } .in span { font-weight: 600; font-size: 1.15rem; line-height: 1.1; }
-  .yr { font-family: "Poppins", sans-serif; color: var(--head); letter-spacing: -.04em; font-size: clamp(3.4rem, 7vw, 6.5rem); font-weight: 700; line-height: .85; transition: transform .45s var(--ease); } .js .yr { font-family: "Poppins", sans-serif; color: var(--head); letter-spacing: -.04em; color: transparent; -webkit-text-stroke: 2px var(--head); } .js [data-met] .yr { font-family: "Poppins", sans-serif; color: var(--head); letter-spacing: -.04em; color: var(--head); }
+  .in .cut { width: min(100%, 17rem); aspect-ratio: 16 / 9; margin-top: 1rem; }
+  .yr { font-family: "Poppins", sans-serif; color: var(--head); letter-spacing: -.04em; font-size: clamp(3.4rem, 7vw, 6.5rem); font-weight: 700; line-height: .85; transition: color .4s; } .js .yr { color: transparent; -webkit-text-stroke: 2px var(--head); } .js [data-met] .yr { color: var(--head); }
   .txt { display: grid; gap: .8rem; align-content: start; max-width: 34rem; } .txt h2 { font-size: clamp(1.6rem, 2.6vw, 2.3rem); } .ln { font-weight: 600; }
+  .next { display: grid; gap: 1.4rem; max-width: 46rem; }
   .now { display: grid; grid-template-columns: 1fr 1.3fr; gap: 2rem 5rem; padding-top: clamp(4rem, 8vw, 7rem); }
-  @media (max-width: 1000px) and (min-width: 760px) { li { column-gap: 17rem; grid-template-columns: 8rem 1fr; } .river :global(svg) { left: -6%; } }
-  @media (max-width: 759px) { li { grid-template-columns: 1fr; padding-left: 4.6rem; min-height: 0; padding-bottom: 5rem; gap: .9rem; } .in { order: 2; grid-auto-flow: row; padding: 0; gap: .35rem; } .in span { font-size: 1rem; color: var(--soft); } .in:empty { display: none; } .now { grid-template-columns: 1fr; } }
+  @media (max-width: 1000px) and (min-width: 760px) { ol li { column-gap: 17rem; grid-template-columns: 8rem 1fr; } .river :global(svg) { left: -6%; } }
+  @media (max-width: 759px) { ol li { grid-template-columns: 1fr; padding-left: 4.6rem; min-height: 0; padding-bottom: 5rem; gap: .9rem; } .in { order: 2; grid-auto-flow: row; padding: 0; gap: .35rem; } .in span { font-size: 1rem; color: var(--soft); } .in:empty { display: none; } .now { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .river :global(.ripples path) { animation: none; } }
 </style>

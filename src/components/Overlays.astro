@@ -34,8 +34,10 @@ import { places } from "../lib/commands"
   .none { padding: 1.2rem 1.3rem; }
   #menu { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 1.2rem var(--gutter) 2rem; }
   #menu[open] { display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; }
-  .big { columns: 1; } .big a { display: block; font-size: clamp(1.6rem, 5.4dvh, 2.6rem); line-height: 1.24; font-weight: 700; text-decoration: none; }
+  .big { columns: 2; column-gap: 1rem; } .big li { break-inside: avoid; } .big a { display: block; font-size: clamp(1.6rem, 5.4dvh, 2.6rem); line-height: 1.24; font-weight: 700; text-decoration: none; }
   [data-close] { align-self: flex-end; min-height: 2.75rem; padding: 0 .4rem; background: none; border: 0; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; }
+  .options [aria-selected="true"] .soft { color: inherit; }
+  @media (max-width: 360px) { .big a { font-size: 1.35rem; } }
   #terminal { width: min(58rem, calc(100vw - 2rem)); background: none; overflow: visible; }
   #terminal [data-close] { color: #141414; background: var(--paper); padding: 0 1rem; display: block; margin-left: auto; }
 </style>

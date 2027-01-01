@@ -5,6 +5,7 @@ export interface Step { to: string; from?: string; text: string; end?: "ok" | "s
 export interface Diagram {
   cols: number; rows: number; alt: string; nodes: Node[]; edges: [string, string][]
   scenarios: { name: string; steps: Step[] }[]
+  about?: Record<string, string> // nodes a visitor can choose, and what each one does
 }
 
 export const diagrams: Record<string, Diagram> = {
@@ -32,6 +33,43 @@ export const diagrams: Record<string, Diagram> = {
         { from: "app", to: "gate", text: "Same door, different path." },
         { from: "gate", to: "drive", text: "Files checks the pass, then checks who the document is shared with." },
         { from: "drive", to: "ddrive", text: "The file comes back. If chat were down at this moment, nothing here would notice.", end: "ok" },
+      ] },
+      { name: "Use an expired pass", steps: [
+        { to: "app", text: "A tab was left open and its pass has run out. Passes last 15 minutes." },
+        { from: "app", to: "gate", text: "The request reaches the gateway as usual." },
+        { from: "gate", to: "mail", text: "Mail checks the pass, sees it has expired and refuses. No data is read.", end: "stop" },
+      ] },
+    ],
+  },
+  // The whole of Py Connects, for the home page. The day it follows is the one told on pyconnects.com.
+  workplace: {
+    cols: 3, rows: 5,
+    alt: "A browser talks to a single gateway. Around it are sign-in and nine products: Mail, Calendar, Chat, Meet, Docs, Drive, Sheets, Slides and Sign. Each is a separate service.",
+    nodes: [
+      { id: "app", at: [1, 0], label: "Browser" }, { id: "gate", at: [1, 2], label: "Gateway", sub: "the only public door" },
+      ...["Mail", "Calendar", "Chat", "Meet", "Sign-in"].map((label, i): Node => ({ id: label.toLowerCase(), at: [0, i], label })),
+      ...["Docs", "Drive", "Sheets", "Slides", "Sign"].map((label, i): Node => ({ id: label.toLowerCase(), at: [2, i], label })),
+    ],
+    edges: [["app", "gate"], ...["mail", "calendar", "chat", "meet", "sign-in", "docs", "drive", "sheets", "slides", "sign"].map((id): [string, string] => ["gate", id])],
+    about: {
+      mail: "Business email on your own domain, with rules, labels and signatures.", calendar: "Shared calendars that sit next to your mail.",
+      chat: "Channels, direct messages and file sharing.", meet: "Video meetings with guests.", "sign-in": "Two-step sign-in, once for every product.",
+      docs: "Write and share documents in the browser.", drive: "Files for the whole team, with sharing you control.", sheets: "Spreadsheets in the browser.",
+      slides: "Presentations in the browser.", sign: "Send a document and collect signatures.",
+    },
+    scenarios: [
+      { name: "A client asks to meet", steps: [
+        { to: "app", text: "One sign-in opens every product." },
+        { from: "app", to: "gate", text: "Every request goes through one gateway, which passes it to the right product." },
+        { from: "gate", to: "mail", text: "Mail: the invite lands in your inbox." },
+        { from: "gate", to: "calendar", text: "Calendar: you add it straight from the invite." },
+        { from: "gate", to: "chat", text: "Chat: you post it in the team channel and mention who needs to be there." },
+        { from: "gate", to: "docs", text: "Docs: you write the agenda and share it with the people coming.", end: "ok" },
+      ] },
+      { name: "Open a file", steps: [
+        { to: "app", text: "The same browser session opens a file." },
+        { from: "app", to: "gate", text: "Same door, different path." },
+        { from: "gate", to: "drive", text: "Drive checks the pass, then who the file is shared with. If Chat were down at this moment, nothing here would notice.", end: "ok" },
       ] },
       { name: "Use an expired pass", steps: [
         { to: "app", text: "A tab was left open and its pass has run out. Passes last 15 minutes." },

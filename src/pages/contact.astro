@@ -6,7 +6,7 @@ const needs = [
   { name: "A product idea", say: "Tell me who has the problem and what they do about it now. A rough sketch is plenty.", then: "We'll cut it down to a first version that real people can use." },
   { name: "WhatsApp or AI automation", say: "Tell me which questions your team answers again and again, and where the answers live.", then: "We'll work out what a machine should answer, and what a person must." },
   { name: "Partnership or investment", say: "Tell me what you're building or backing, and where our products fit.", then: "I'll walk you through the ecosystem and where it's heading." },
-  { name: "Open source or just hello", say: "An issue on GitHub is best for code. For anything else, LinkedIn works well.", then: "I read everything, including the odd message about marigolds." },
+  { name: "Open source or just hello", say: "An issue on GitHub is best for code. For anything else, LinkedIn works well.", then: "I read everything." },
 ]
 ---
 <Base title="Contact" description="Talk to Pulkit Saini about business software, a product idea, WhatsApp and AI automation, or a partnership. Book a call or connect on LinkedIn." crumbs={[["Contact", "/contact/"]]}>
@@ -20,8 +20,11 @@ const needs = [
 </Base>
 <style>
   .pickr { display: grid; grid-template-columns: 1.7fr 1fr; gap: 3.5rem clamp(2rem, 7vw, 8rem); margin-top: 3.5rem; align-items: start; }
-  details { border-top: 2px solid var(--line); } details:last-child { border-bottom: 2px solid var(--line); } summary { cursor: pointer; list-style: none; padding: 1.2rem 0 .9rem; font-size: clamp(1.6rem, 3.4vw, 2.9rem); font-weight: 700; line-height: 1.05; transition: transform .45s var(--ease); } summary::-webkit-details-marker { display: none; } summary:hover { transform: translateX(.2em); } details[open] { border-top: 7px solid var(--accent); }
+  .pickr { interpolate-size: allow-keywords; } @media (prefers-reduced-motion: no-preference) { details::details-content { height: 0; overflow: clip; transition: height .4s var(--ease), content-visibility .4s allow-discrete; } details[open]::details-content { height: auto; } summary::after { transition: background-size .3s var(--ease); } }
+  details { border-top: 2px solid var(--line); } details:last-child { border-bottom: 2px solid var(--line); } summary { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; cursor: pointer; list-style: none; padding: 1.2rem 0 .9rem; font-size: clamp(1.3rem, 2.5vw, 2.1rem); font-weight: 700; line-height: 1.05; transition: transform .45s var(--ease); } summary::-webkit-details-marker { display: none; } summary:hover { color: var(--accent); } details[open] summary { color: var(--accent); }
+  summary::after { content: ""; flex: none; width: 1rem; height: 1rem; background: linear-gradient(var(--text), var(--text)) center / 100% 2px no-repeat, linear-gradient(var(--text), var(--text)) center / 2px 100% no-repeat; }
+  details[open] summary::after { background-size: 100% 2px, 0 0; }
   details div { display: grid; gap: .9rem; padding-bottom: 1.8rem; }
-  .side { display: grid; gap: 1rem; justify-items: start; } .side h2 { font-size: 1.5rem; letter-spacing: 0; } .side h2:not(:first-child) { margin-top: 1.4rem; } .side ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .2rem 1.5rem; } .side ul a { display: inline-block; padding: .45rem 0; }
+  .side { display: grid; gap: 1rem; padding: clamp(1.5rem, 2.6vw, 2.6rem); background: var(--raised); justify-items: start; clip-path: polygon(0 0, calc(100% - 3rem) 0, 100% 3rem, 100% 100%, 0 100%); } .side h2 { font-size: 1.5rem; letter-spacing: 0; } .side h2:not(:first-child) { margin-top: 1.4rem; } .side ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .2rem 1.5rem; } .side ul a { display: inline-block; padding: .45rem 0; }
   @media (max-width: 860px) { .pickr { grid-template-columns: minmax(0, 1fr); } .side { order: -1; } }
 </style>

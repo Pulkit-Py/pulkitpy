@@ -1,0 +1,46 @@
+---
+// "Hi, I'm Pulkit": four sentences, each with its own picture. On wide screens the
+// section holds still while they change (src/scripts/tale.ts). Elsewhere they stack.
+import { Image } from "astro:assets"
+import portrait from "../assets/pulkit.webp"
+import phone from "../assets/early/phone.webp"
+import connects from "../assets/screens/mail.webp"
+import { url } from "../data/site"
+const beats = [
+  { text: "Someone first paid me for a program in 2017. It was a small chatbot.", year: "2017" },
+  { text: "By 2020 I was building in Python and explaining it on YouTube.", src: phone, video: true },
+  { text: "Today I lead Py Connects, from the plan down to its mail servers.", src: connects },
+  { text: "Client work taught me that the hard question is rarely the code. It's who gets the call when it goes wrong.", src: portrait, me: true },
+]
+---
+<section class="section hello" id="my-story" data-hello>
+  <div class="wrap stage">
+    <h2>Hi, I'm Pulkit</h2>
+    {beats.map((b) => <div class="beat"><p class="line">{b.text}</p><div class:list={["shot", b.me && "me", b.video && "video"]}><div class="pane">{b.src ? <Image src={b.src} alt="" widths={[480, 960]} sizes="(max-width: 1000px) 92vw, 56vw" quality={78} loading="lazy" /> : <span class="year" aria-hidden="true">{b.year}</span>}</div></div></div>)}
+    <p class="read"><a href={url("/about/")}>More about me</a></p>
+  </div>
+</section>
+<style>
+  h2 { font-size: clamp(2.6rem, 5.4vw, 5.2rem); line-height: 1.05; }
+  .stage { display: grid; gap: 2.6rem; }
+  .beat { display: grid; gap: 1.2rem; }
+  .line { font: 600 clamp(1.5rem, 2.7vw, 2.5rem)/1.25 "Poppins", sans-serif; letter-spacing: -.02em; color: var(--head); text-wrap: pretty; max-width: 24em; }
+  .shot { aspect-ratio: 16 / 9; overflow: hidden; clip-path: polygon(0 0, calc(100% - 2rem) 0, 100% 2rem, 100% 100%, 0 100%); }
+  .pane { height: 100%; overflow: hidden; background: #C54E1B; }
+  .pane :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; border: 1px solid var(--line); }
+  /* The title in this thumbnail runs to its edge, so it sits clear of the cut corner. */
+  .video .pane { background: #000; } .video :global(img) { width: 91%; height: 91%; margin-top: 5%; border: 0; }
+  .me :global(img) { width: auto; height: 165%; margin: 3% auto 0; border: 0; }
+  .year { display: grid; place-items: center; height: 100%; font: 700 clamp(6rem, 19vw, 18rem)/1 "Poppins", sans-serif; letter-spacing: -.04em; color: #FAFAFA; }
+  @media (min-width: 640px) and (max-width: 1000px) { .beat { grid-template-columns: 1fr 1.2fr; gap: 2rem; align-items: center; } }
+  @media (min-width: 1001px) { .beat { grid-template-columns: 1fr 1.4fr; gap: 4rem; align-items: center; } }
+  /* Keep in step with the query in src/pages/index.astro. */
+  @media (min-width: 1001px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .hello { height: 300vh; }
+    .stage { position: sticky; top: 0; height: 100vh; padding-block: 6.5rem 3.5rem; grid-template: auto 1fr auto / minmax(0, 1fr) minmax(0, 1.75fr); gap: 1rem clamp(2.5rem, 5vw, 6rem); }
+    h2 { grid-area: 1 / 1; } .read { grid-area: 3 / 1; }
+    .beat { display: contents; } .line { grid-area: 2 / 1; align-self: center; } .beat ~ .beat .line { opacity: 0; }
+    .shot { grid-area: 1 / 2 / 4 / 3; align-self: center; width: min(100%, calc((100vh - 10rem) * 1.7778)); justify-self: end; clip-path: polygon(0 0, calc(100% - 3.5rem) 0, 100% 3.5rem, 100% 100%, 0 100%); }
+    .beat ~ .beat .pane { clip-path: inset(100% 0 0 0); }
+  }
+</style>

@@ -1,25 +1,31 @@
 ---
 import { Image } from "astro:assets"
 import portrait from "../assets/pulkit.webp"
+import Badges from "../components/Badges.astro"
 import Base from "../layouts/Base.astro"
-import { booking, companies, url } from "../data/site"
+import { companies } from "../data/site"
 ---
 <Base title="About" description="How Pulkit Saini works: technical leadership at GatiQ and Py Digital Solution, what clients can expect, certifications, and an M.Tech in Artificial Intelligence." type="profile" crumbs={[["About", "/about/"]]}>
   <div class="page wrap top-row"><div class="intro"><h1>I like the part between the problem and the code</h1><p class="lead">I'm Pulkit Saini. I sit where a business, its people and its software meet, and I work out what should exist before anyone builds it.</p></div>
-    <figure><Image src={portrait} alt="Portrait of Pulkit Saini" widths={[360, 560, 799]} sizes="(max-width: 860px) 70vw, 32vw" quality={76} loading="eager" /></figure></div>
-  <section class="section wrap split"><h2>What I do</h2><div class="prose"><p class="lead">At {companies.gatiq.name} I'm Technical Director. At {companies.pds.name} I'm co-founder and CTO. In both, I decide how our products are designed, how they are run, and what we say no to.</p>
+    <figure><Image src={portrait} alt="Portrait of Pulkit Saini" widths={[360, 560, 800, 1024]} sizes="(max-width: 860px) 70vw, 32vw" quality={76} loading="eager" /></figure></div>
+  <section class="section wrap split"><h2>What I do</h2><div class="do"><p class="say" data-ink>At {companies.gatiq.name} I'm Technical Director. At {companies.pds.name} I'm co-founder and CTO. In both, I decide how our products are designed, how they are run, and what we say no to.</p>
     <p>I started with small Python programs. Client work taught me that the hard questions are rarely about code: who uses this at 9 on a Monday, what happens when the internet drops, and who gets the call when it goes wrong.</p>
     <p>That is why I think in ecosystems. A school system is also its parents and its fee desk. An email platform is also its DNS records and its support line. If one part is missing, the software doesn't work, whatever the tests say.</p></div></section>
-  <section class="section band"><div class="wrap split"><h2>How I can help</h2><ul class="help">{[["Replace spreadsheets and registers", "An ERP or internal tool shaped around how you already work"], ["Launch a software product", "From first scope to a live, hosted service"], ["Sell and support on WhatsApp", "A shared inbox, chatbots and campaigns on your own number"], ["Put AI to work", "Agents and automations connected to your own data"], ["Untangle an old system", "A clear picture of what you have, and an order to fix it in"]].map(([a, b]) => <li><h3>{a}</h3><p class="soft">{b}</p></li>)}</ul></div></section>
-  <section class="section wrap split"><h2>What working together looks like</h2><ol class="how">{[["You explain the problem", "A call, with no slides needed."], ["You get a written scope", "What will be built, what won't, and what it depends on."], ["You see it while it grows", "A staging link from early on."], ["You own it", "The code, the designs and the domain are in your name."]].map(([a, b]) => <li><h3>{a}</h3><p>{b}</p></li>)}</ol></section>
-  <section class="section wrap split"><h2>Recognition and study</h2><ul class="lines">{["M.Tech in Artificial Intelligence, NIT Sikkim, class of 2028", "Microsoft Certified: Azure AI Fundamentals, December 2021", "Microsoft Technology Associate: Security Fundamentals, March 2021", "R Training, Spoken Tutorial, IIT Bombay, May 2022", "First runner-up, Startup Conclave, Uttarakhand", "First runner-up, Technomax 2022, RIT Roorkee", "Presented five prototypes at Smart India Hackathon 2023"].map((x) => <li>{x}</li>)}</ul></section>
-  <section class="section wrap"><div class="actions"><a class="button main" href={booking}>Book a call</a><a class="button" href={url("/journey/")}>See the journey</a></div></section>
+  <section class="section band"><div class="wrap split"><h2>How I can help</h2><ul class="help" data-rise>{[["Replace spreadsheets and registers", "An ERP or internal tool shaped around how you already work"], ["Launch a software product", "From first scope to a live, hosted service"], ["Sell and support on WhatsApp", "A shared inbox, chatbots and campaigns on your own number"], ["Put AI to work", "Agents and automations connected to your own data"], ["Untangle an old system", "A clear picture of what you have, and an order to fix it in"]].map(([a, b]) => <li><h3>{a}</h3><p class="soft">{b}</p></li>)}</ul></div></section>
+  <section class="section wrap split"><h2>What working together looks like</h2><div class="steps"><i data-draw="down" /><ol class="how" data-rise>{[["You explain the problem", "A call, with no slides needed."], ["You get a written scope", "What will be built, what won't, and what it depends on."], ["You see it while it grows", "A staging link from early on."], ["You own it", "The code, the designs and the domain are in your name."]].map(([a, b]) => <li><h3>{a}</h3><p>{b}</p></li>)}</ol></div></section>
+  <Badges />
+  <section class="section wrap split"><h2>Studying now</h2><p class="say" data-ink>M.Tech in Artificial Intelligence, NIT Sikkim, class of 2028.</p></section>
 </Base>
 <style>
-  .top-row { display: grid; grid-template-columns: 1.6fr 1fr; gap: 3rem clamp(2rem, 6vw, 6rem); align-items: end; } h1 { font-size: clamp(2.8rem, 6.6vw, 6.2rem); }
-  figure { background: linear-gradient(var(--accent), var(--accent)) bottom / 100% 72% no-repeat; } figure :global(img) { width: 86%; margin-inline: auto; }
+  .top-row { display: grid; grid-template-columns: 1.6fr 1fr; gap: 3rem clamp(2rem, 6vw, 6rem); align-items: start; } h1 { font-size: clamp(2.5rem, 4.2vw, 4rem); max-width: none; }
+  figure { width: 100%; max-width: 24rem; justify-self: end; background: linear-gradient(var(--accent), var(--accent)) bottom / 100% 72% no-repeat; } figure :global(img) { width: 86%; margin-inline: auto; }
   .split { display: grid; grid-template-columns: 1fr 1.4fr; gap: 2rem clamp(2rem, 7vw, 8rem); } .split > * { min-width: 0; }
-  .help li, .lines li { padding: 1.1rem 0 .9rem; border-bottom: 1px solid var(--line); } .lines li { font-size: 1.2rem; line-height: 1.35; }
-  .how { counter-reset: h; display: grid; gap: 1.9rem; } .how li { counter-increment: h; padding-left: 3.6rem; position: relative; } .how li::before { content: counter(h); position: absolute; left: 0; top: -.35rem; font-size: 3rem; line-height: 1; font-weight: 700; color: var(--accent); }
-  @media (max-width: 860px) { .top-row, .split { grid-template-columns: minmax(0, 1fr); } figure { max-width: 22rem; } }
+  .do { display: grid; gap: 1.5rem; } .do p:not(.say) { max-width: var(--measure); }
+  .help li { display: grid; gap: .4rem; padding: 1.5rem 0; border-top: 1px solid var(--line); } .help h3 { font-size: clamp(1.5rem, 2.5vw, 2.2rem); letter-spacing: -.02em; }
+  .steps { position: relative; } .steps i { position: absolute; left: 1.45rem; top: 1rem; bottom: 2rem; width: 4px; background: var(--accent); }
+  .how { counter-reset: h; display: grid; gap: clamp(2.4rem, 4vw, 3.6rem); position: relative; } .how li { counter-increment: h; padding-left: 5rem; position: relative; display: grid; gap: .4rem; min-height: 3.1rem; } .how h3 { font-size: clamp(1.4rem, 2.2vw, 1.9rem); }
+  .how li::before { content: counter(h); position: absolute; left: 0; top: -.4rem; width: 3.1rem; height: 3.1rem; display: grid; place-items: center; background: #C54E1B; color: #fff; font: 700 1.5rem/1 "Poppins", sans-serif; clip-path: polygon(0 0, calc(100% - .8rem) 0, 100% .8rem, 100% 100%, 0 100%); }
+  @media (min-width: 861px) { .split > h2 { position: sticky; top: 7rem; align-self: start; } }
+  @media (prefers-reduced-motion: no-preference) { figure { animation: stand 1s var(--ease) backwards; } } @keyframes stand { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+  @media (max-width: 860px) { .top-row, .split { grid-template-columns: minmax(0, 1fr); } figure { max-width: 22rem; justify-self: start; } }
 </style>

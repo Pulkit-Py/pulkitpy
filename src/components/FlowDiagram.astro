@@ -1,8 +1,10 @@
 ---
 // Draws a system from src/data/diagrams.ts twice: across for wide screens, and
 // down for phones. The steps are ordinary text, so they work without scripts.
+import { Image } from "astro:assets"
+import type { ImageMetadata } from "astro"
 import { diagrams, type Node } from "../data/diagrams"
-const { name, title } = Astro.props as { name: keyof typeof diagrams; title?: string }
+const { name, title, pictures = {} } = Astro.props as { name: keyof typeof diagrams; title?: string; pictures?: Record<string, { src: ImageMetadata; alt: string }> }
 const d = diagrams[name]
 const small: Record<string, [number, number]> = name === "agent" ? { model: [1, 1], tool: [2, 2], engine: [2, 0], out: [3, 0] } : name === "campaign" ? { team: [4, 0], again: [3, 2] } : {}
 
@@ -39,16 +41,16 @@ function layout(tall: boolean) {
 }
 const views = [layout(false), layout(true)]
 ---
-<figure class="flow" data-flow={JSON.stringify(d.scenarios)}>
+<figure class="flow" data-flow={JSON.stringify(d.scenarios)} data-about={d.about && JSON.stringify(d.about)}>
   <div class="pick" role="group" aria-label={title ? `${title}: choose what happens` : "Choose what happens"}>
     {d.scenarios.map((s, i) => <button type="button" data-scenario={i} aria-pressed={i === 0 ? "true" : "false"}>{s.name}</button>)}
   </div>
   <div class="stage">
     {views.map((v) => (
-      <svg class={v.tall ? "tall" : "wide"} viewBox={`0 0 ${v.width} ${v.height}`} role="img" aria-label={d.alt}>
+      <svg class={v.tall ? "tall" : "wide"} viewBox={`0 0 ${v.width} ${v.height}`} role={d.about ? "group" : "img"} aria-label={d.alt}>
         {v.edges.map((e) => <g data-edge={e.id}><path class="bed" d={e.path} /><path class="fill" d={e.path} pathLength="1" /></g>)}
         {v.nodes.map((n) => (
-          <g data-node={n.id} class:list={["node", n.kind]} transform={`translate(${n.x.toFixed(1)} ${n.y})`}>
+          <g data-node={n.id} class:list={["node", n.kind]} {...(d.about?.[n.id] ? { role: "button", tabindex: 0, "aria-pressed": "false", "aria-label": `Show only ${n.label}` } : {})} transform={`translate(${n.x.toFixed(1)} ${n.y})`}>
             {n.kind === "store" ? <path class="box" d={`M0 9q0-9 ${v.nw / 2}-9t${v.nw / 2} 9V${v.nh - 9}q0 9-${v.nw / 2} 9T0 ${v.nh - 9}z`} /> : <path class="box" d={`M0 0H${v.nw - 14}L${v.nw} 14V${v.nh}H0z`} />}
             <text x={v.nw / 2} y={v.nh / 2 + (n.sub && !v.tall ? -4 : 6)} class="name" style={v.tall ? `font-size:${d.rows > 3 ? 12.5 : 14}px` : undefined}>{n.label}</text>
             {n.sub && !v.tall && <text x={v.nw / 2} y={v.nh / 2 + 17} class="sub">{n.sub}</text>}
@@ -57,31 +59,40 @@ const views = [layout(false), layout(true)]
         <circle class="petal" r={v.tall ? 6 : 8} cx="-30" cy="-30" />
       </svg>
     ))}
+    {d.about && <p class="tip soft">Choose any product in the diagram to see only that one.</p>}
   </div>
-  <ol class="steps">{d.scenarios[0].steps.map((s) => <li data-end={s.end}>{s.text}</li>)}</ol>
+  <div class="tell"><ol class="steps">{d.scenarios[0].steps.map((s) => <li data-end={s.end}>{s.text}</li>)}</ol>
+    {Object.entries(pictures).map(([id, x]) => <div class="screen" data-screen={id} hidden><Image src={x.src} alt={x.alt} widths={[400, 800]} sizes="(max-width: 900px) 92vw, 28rem" quality={74} loading="lazy" /></div>)}
+  </div>
 </figure>
 <script>import { mountFlows } from "../scripts/flow"; mountFlows()</script>
 <style is:global>
-  .flow { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(16rem, 1fr); gap: 1.6rem clamp(2rem, 4vw, 4rem); align-items: start; }
-  .flow .pick { grid-column: 1 / -1; display: flex; flex-wrap: wrap; border-bottom: 2px solid var(--line); }
-  .flow .pick button { min-height: 3rem; padding: .3rem 1.1rem 0; border: 0; background: none; margin-bottom: -2px; border-bottom: 5px solid transparent; font-weight: 550; color: var(--soft); }
+  .flow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem clamp(2rem, 4vw, 4rem); align-items: start; }
+  .flow .pick { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+  .flow .pick button { min-height: 2.75rem; padding: .45rem .85rem; border: 1px solid var(--line); border-radius: .3rem; background: none; font-weight: 550; color: var(--soft); }
   .flow .pick button:hover { color: var(--text); }
-  .flow .pick [aria-pressed="true"] { color: var(--text); border-color: var(--fill); }
+  .flow .pick [aria-pressed="true"] { color: var(--on-fill); background: var(--fill); border-color: var(--fill); }
+  .flow .stage { min-width: 0; padding: clamp(.8rem, 2vw, 1.8rem); border: 1px solid var(--line); background: var(--raised); }
   .flow svg { width: 100%; height: auto; overflow: visible; } .flow .tall { display: none; }
   .flow .bed { fill: none; stroke: var(--line); stroke-width: 9; }
   .flow .fill { fill: none; stroke: var(--accent); stroke-width: 9; stroke-dasharray: 1; stroke-dashoffset: 1; }
   .flow .box { fill: var(--ground); stroke: var(--line); stroke-width: 2; transition: stroke .3s, fill .3s; }
+  .flow .tell { display: grid; gap: 1.2rem; min-width: 0; } .flow .screen img { display: block; width: 100%; height: auto; border: 1px solid var(--line); } .flow .screen[hidden] { display: none; } .flow .tip { margin-top: 1.1rem; }
+  .flow .node[role="button"] { cursor: pointer; transition: opacity .3s; } .flow .node[role="button"]:hover .box { stroke: var(--accent); } .flow .node:focus { outline: none; } .flow .node:focus-visible .box { stroke: var(--text); stroke-width: 5; }
+  .flow [data-edge] { transition: opacity .3s; } .flow[data-solo] [data-edge]:not(.keep) { opacity: .3; } .flow[data-solo] .node:not(.keep) { opacity: .45; } .flow[data-solo] .node:not(.keep):is(:hover, :focus-visible) { opacity: 1; }
+  .flow .tell:has(.screen:not([hidden])) { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; }
+  .flow .screen { max-width: 32rem; }
   .flow .stop .box { stroke-dasharray: 5 5; }
   .flow .name { font-size: 18px; font-weight: 600; text-anchor: middle; fill: var(--text); } .flow .sub { font-size: 14px; text-anchor: middle; fill: var(--soft); }
   .flow .on .box { stroke: var(--accent); stroke-width: 3; }
   .flow .end-ok .box { fill: var(--accent); } .flow .end-ok text { fill: var(--on-fill); }
   .flow .end-stop .box { stroke: var(--accent); stroke-width: 5; stroke-dasharray: 9 6; }
-  .flow .petal { fill: var(--ground); stroke: var(--accent); stroke-width: 4; }
-  .flow .steps { padding: 0; margin: 0; list-style: none; counter-reset: s; display: grid; gap: .3rem; }
+  .flow .petal { fill: var(--ground); stroke: var(--accent); stroke-width: 4; } .flow .petal[cx="-30"] { visibility: hidden; } /* at rest */
+  .flow .steps { padding: 0; margin: 0; list-style: none; counter-reset: s; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .3rem 2rem; }
   .flow .steps li { counter-increment: s; padding: .55rem 0 .55rem 2.1rem; position: relative; line-height: 1.4; transition: color .3s; }
   .flow .steps li::before { content: counter(s); position: absolute; left: 0; font-weight: 700; color: var(--accent); }
-  .flow[data-running] .steps li:not(.past) { color: var(--soft); opacity: .55; }
+  .flow[data-running] .steps li:not(.past) { color: var(--soft); opacity: 1; }
   .flow .steps [data-end] { font-weight: 600; }
-  @media (max-width: 900px) { .flow { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 900px) { .flow { grid-template-columns: minmax(0, 1fr); } .flow .steps, .flow .tell:has(.screen:not([hidden])) { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 760px) { .flow .wide { display: none; } .flow .tall { display: block; max-width: 24rem; margin-inline: auto; } .flow .pick button { padding-inline: .7rem; } }
 </style>

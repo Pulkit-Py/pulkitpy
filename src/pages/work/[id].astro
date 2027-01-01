@@ -13,7 +13,7 @@ const { c, next } = Astro.props as { c: Case; next: Case }
 const path = `/work/${c.id}/`
 ---
 <Base title={c.name} description={`${c.line}. ${c.overview}`} crumbs={[["Work", "/work/"], [c.name, path]]}
-  schema={{ "@type": c.kind[0] === "Open source" ? "SoftwareSourceCode" : "SoftwareApplication", name: c.name, description: c.overview, url: c.links[0].href, ...(c.kind[0] === "Product" ? { applicationCategory: "BusinessApplication" } : { codeRepository: c.links[0].href }) }}>
+  schema={{ "@type": c.kind[0] === "Open source" ? "SoftwareSourceCode" : "SoftwareApplication", name: c.name, description: c.overview, url: c.links[0].href, ...(c.kind[0] === "Product" ? { applicationCategory: "BusinessApplication", operatingSystem: "Web" } : { codeRepository: c.links[0].href }) }}>
   <article>
     <header class="page wrap intro"><p class="back"><a href={url("/work/")}>All work</a></p><h1>{c.headline}</h1><p class="lead">{c.overview}</p></header>
     <dl class="wrap facts">
@@ -23,20 +23,21 @@ const path = `/work/${c.id}/`
     {c.screens && (
       <section class="wrap shots" aria-label="Screenshots" data-gallery>
         {c.screens.length > 1 && <div class="tabs" role="group" aria-label="Choose a screen">{c.screens.map((s, i) => <button type="button" aria-pressed={i === 0 ? "true" : "false"}>{s.alt.split(" ").slice(0, 2).join(" ")}</button>)}</div>}
-        <div class="reel" tabindex="0" role="region" aria-label="Screens, scroll sideways for more">{c.screens.map((s, i) => <Shot file={s.file} alt={s.alt} eager={i === 0} sizes="(max-width: 760px) 92vw, 86vw" />)}</div>
-        <p class="soft">{c.id === "py-connects" ? "Real screens from the app. Names and test data are blurred." : "From the public website."}</p>
+        <div class="reel" data-open-up style={`view-transition-name:shot-${c.id}`} tabindex="0" role="region" aria-label="Screens, scroll sideways for more">{c.screens.map((s, i) => <Shot file={s.file} alt={s.alt} eager={i === 0} sizes="(max-width: 760px) 92vw, 86vw" />)}</div>
+        <p class="soft">{c.id === "py-connects" ? "Real screens from the app. The company and the people in them are made up." : "From the public website."}</p>
       </section>
     )}
-    <section class="section wrap split"><div class="prose"><h2>The problem</h2><p class="lead">{c.problem}</p></div><div class="prose"><h2>What we made</h2><p class="lead">{c.solution}</p></div></section>
-    <section class="section wrap split"><h2>How it's built</h2><ul class="lines">{c.approach.map((a) => <li>{a}</li>)}</ul></section>
+    <nav class="wrap case-nav" aria-label="Case study sections"><ul class="section-links"><li><a href="#problem">The problem</a></li><li><a href="#approach">Architecture</a></li><li><a href="#decisions">Decisions</a></li><li><a href="#results">Results</a></li></ul></nav>
+    <section class="section wrap told" id="problem"><h2>The problem</h2><p class="say" data-ink>{c.problem}</p><h2>What we made</h2><p class="lead">{c.solution}</p></section>
+    <section class="section wrap split side" id="approach"><h2>How it's built</h2><ul class="lines" data-rise>{c.approach.map((a) => <li>{a}</li>)}</ul></section>
     {c.diagram && <section class="section band"><div class="wrap"><div class="head"><h2>How it works</h2><p class="lead">Pick a situation and follow it through.</p></div><FlowDiagram name={c.diagram} title={c.name} /><p class="soft under">{c.diagramNote ?? "A simplified simulation. It isn't connected to a real system."}</p></div></section>}
     {c.sim === "queue" && <section class="section wrap"><div class="head"><h2>Try to lose a deployment</h2><p class="lead">This is the bug the package was written to remove.</p></div><QueueSim /></section>}
     {c.sim === "brand" && <section class="section wrap"><div class="head"><h2>One platform, many brands</h2><p class="lead">Change the platform's colour and see which brands follow.</p></div><BrandSim /></section>}
     {c.code && <section class="section wrap split"><h2>{c.code.caption}</h2><div class="code"><Code code={c.code.text} lang={c.code.lang as any} themes={{ light: "github-light-high-contrast", dark: "github-dark-high-contrast" }} defaultColor={false} /></div></section>}
-    <section class="section wrap"><h2 class="gap">Decisions worth explaining</h2><div class="why">{c.decisions.map((d) => <div><h3>{d.title}</h3><p>{d.text}</p></div>)}</div></section>
-    <section class="section wrap hard"><h2>The hard part: {c.hard.title.charAt(0).toLowerCase() + c.hard.title.slice(1)}</h2><p class="lead">{c.hard.text}</p></section>
-    <section class="section wrap split"><div><h2>What it does</h2><ul class="lines">{c.features.map((f) => <li>{f}</li>)}</ul></div><div><h2>Built with</h2><ul class="lines">{c.stack.map((s) => <li>{s}</li>)}</ul></div></section>
-    <section class="section wrap where"><h2>Where it stands</h2><p class="lead">{c.result}</p><div class="actions">{c.links.map((l, i) => <a class:list={["button", { main: i === 0 }]} href={l.href}>{l.name}</a>)}</div></section>
+    <section class="section wrap" id="decisions"><h2 class="gap">Decisions worth explaining</h2><div class="why" data-rise>{c.decisions.map((d) => <div><i data-draw="across" /><h3>{d.title}</h3><p>{d.text}</p></div>)}</div></section>
+    <section class="section hard"><div class="wrap"><h2>The hard part: {c.hard.title.charAt(0).toLowerCase() + c.hard.title.slice(1)}</h2><p class="say">{c.hard.text}</p></div></section>
+    <section class="section wrap has"><div><h2>What it does</h2><ul class="lines" data-rise>{c.features.map((f) => <li>{f}</li>)}</ul></div><div><h2>Built with</h2><ul class="chips">{c.stack.map((s) => <li>{s}</li>)}</ul></div></section>
+    <section class="section wrap where" id="results"><h2>Where it stands</h2><p class="lead">{c.result}</p><div class="actions">{c.links.map((l, i) => <a class:list={["button", { main: i === 0 }]} href={l.href}>{l.name}</a>)}</div></section>
   </article>
   <nav class="section wrap next" aria-label="Next case study"><a href={url(`/work/${next.id}/`)}><span>Next: {next.name}</span><strong>{next.headline}</strong></a></nav>
 </Base>
@@ -50,21 +51,25 @@ const path = `/work/${c.id}/`
   })
 </script>
 <style>
-  .back a { font-weight: 600; } h1 { font-size: clamp(2.7rem, 7vw, 6.4rem); }
+  .case-nav { margin-top: 2rem; } .case-nav + .section { margin-top: clamp(2.5rem, 5vw, 4.5rem); }
+  .back a { font-weight: 600; } h1 { font-size: clamp(2.5rem, 5vw, 4.5rem); max-width: 18em; }
   .facts { display: flex; flex-wrap: wrap; gap: 1.4rem clamp(2rem, 5vw, 5rem); margin-top: 3rem; } .facts dt { color: var(--soft); } .facts dd { font-weight: 600; max-width: 22rem; line-height: 1.35; }
   .shots { margin-top: 3.5rem; display: grid; gap: 1rem; } .tabs { display: flex; flex-wrap: wrap; } .tabs button { min-height: 2.75rem; padding: .3rem 1rem 0; border: 0; border-bottom: 5px solid transparent; background: none; font-weight: 550; color: var(--soft); } .tabs [aria-pressed="true"] { color: var(--text); border-color: var(--fill); }
   .reel { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: var(--line) transparent; } .reel :global(img) { width: 100%; flex: none; scroll-snap-align: start; border: 1px solid var(--line); }
   .split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2.5rem, 7vw, 8rem); align-items: start; } .split > * { min-width: 0; }
   .lines { padding: 0; } .lines li { padding: .85rem 0 .65rem; border-bottom: 1px solid var(--line); font-size: 1.2rem; line-height: 1.35; } h2 + .lines { margin-top: 1.6rem; }
   .under { margin-top: 2rem; } .gap { margin-bottom: 2.5rem; }
-  .why { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 2.4rem clamp(2rem, 4vw, 4rem); } .why div { display: grid; gap: .7rem; align-content: start; border-top: 7px solid var(--accent); padding-top: 1.2rem; }
-  .hard { display: grid; gap: 1.6rem; } .hard h2 { max-width: 15em; } .hard p { margin-left: auto; width: min(100%, 42rem); }
+  .why { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 2.4rem clamp(2rem, 4vw, 4rem); } .why div { display: grid; gap: .9rem; align-content: start; } .why i { height: 6px; background: var(--accent); } .why p { font-size: 1.15rem; line-height: 1.5; }
+  .told { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: clamp(2.5rem, 5vw, 5rem) clamp(2rem, 5vw, 6rem); } .told h2 { font-size: clamp(1.5rem, 2.2vw, 2rem); padding-top: .25em; }
+  .has { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); gap: clamp(2.5rem, 7vw, 7rem); } .has .lines { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2.5rem; } .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.8rem; } .chips li { border: 1px solid var(--line); padding: .5rem .9rem; font-weight: 550; }
+  .hard { background: #C54E1B; padding-block: clamp(4rem, 8vw, 8rem); } .hard .wrap { display: grid; gap: 2rem; } .hard h2, .hard .say { color: #fff; } .hard h2 { max-width: 15em; } .hard .say { font-size: clamp(1.5rem, 2.3vw, 2.1rem); margin-left: auto; width: min(100%, 46rem); }
+  .side .lines { margin-top: .4rem; }
+  @media (min-width: 861px) { .side h2 { position: sticky; top: 7rem; } }
   .where { display: grid; gap: 1.6rem; }
-  .code { overflow-x: auto; border-left: 7px solid var(--accent); background: var(--raised); }
+  .code { overflow-x: auto; border: 1px solid var(--line); background: var(--raised); }
   .next a { display: grid; gap: .6rem; text-decoration: none; border-top: 2px solid var(--line); padding-top: 2rem; } .next strong { font-size: clamp(1.9rem, 4.6vw, 4rem); line-height: 1.02; transition: transform .45s var(--ease); max-width: 20em; } .next a:hover strong { transform: translateX(.2em); }
-  @media (max-width: 860px) { .split { grid-template-columns: minmax(0, 1fr); } .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .tabs button { white-space: nowrap; padding-inline: .7rem; } }
+  @media (max-width: 860px) { .told, .has { grid-template-columns: minmax(0, 1fr); } .told { gap: 1.2rem; } .told h2:nth-of-type(2) { margin-top: 1.6rem; } .split { grid-template-columns: minmax(0, 1fr); } .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .tabs button { white-space: nowrap; padding-inline: .7rem; } }
 </style>
 <style is:global>
   .astro-code { background: transparent !important; padding: 1.3rem 1.4rem; margin: 0; overflow-x: auto; font: 400 .95rem/1.65 ui-monospace, "Cascadia Code", Menlo, Consolas, monospace; }
-  .astro-code, .astro-code span { color: var(--text) !important; }
 </style>

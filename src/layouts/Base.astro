@@ -2,23 +2,42 @@
 import "../styles/global.css"
 import Mark from "../components/Mark.astro"
 import Overlays from "../components/Overlays.astro"
-import { booking, more, nav, person, social, url } from "../data/site"
+import { getImage } from "astro:assets"
+import portrait from "../assets/pulkit.webp"
+import { answers, credentials, profileChanged, search } from "../data/seo"
+import { booking, companies, more, nav, person, skills, social, url, type Company } from "../data/site"
+import github from "@phosphor-icons/core/fill/github-logo-fill.svg?raw"
+import instagram from "@phosphor-icons/core/fill/instagram-logo-fill.svg?raw"
+import linkedin from "@phosphor-icons/core/fill/linkedin-logo-fill.svg?raw"
+import x from "@phosphor-icons/core/fill/x-logo-fill.svg?raw"
+import youtube from "@phosphor-icons/core/fill/youtube-logo-fill.svg?raw"
+const icons: Record<string, string> = { GitHub: github, LinkedIn: linkedin, YouTube: youtube, X: x, Instagram: instagram }
 
-interface Props { title: string; description: string; image?: string; type?: string; schema?: object; crumbs?: [string, string][] }
-const { title, description, crumbs, image = crumbs ? crumbs.at(-1)![1].replace(/^\/|\/$/g, "").replaceAll("/", "-") : "home", type = "website", schema } = Astro.props
+interface Props { title: string; description: string; image?: string; type?: string; schema?: object; items?: [string, string][]; crumbs?: [string, string][] }
+const { title, description: ownDescription, items, crumbs, image = crumbs ? crumbs.at(-1)![1].replace(/^\/|\/$/g, "").replaceAll("/", "-") : "home", type = "website", schema } = Astro.props
 const site = Astro.site!.origin
 const canonical = site + Astro.url.pathname
-const full = title === person.name ? `${person.name}: software, products and the systems behind them` : `${title} | ${person.name}`
-const personId = `${site}${url("/")}#person`
+const path = Astro.url.pathname.replace(url("/"), "/"), found = search[path]
+const full = found?.title ?? `${title} | ${person.name}`
+const description = found?.description ?? ownDescription
+const id = (name: string) => `${site}${url("/")}#${name}`, card = `${site}${url(`/og/${image}.png`)}`
+const personId = id("person"), lost = title === "Page not found"
+const photo = await getImage({ src: portrait, width: 800, format: "webp" })
+const org = (key: Company, name = companies[key].name) => ({ "@type": "Organization", "@id": id(key), name, url: companies[key].href })
 const graph = [
-  { "@type": "Person", "@id": personId, name: person.name, url: site + url("/"), image: site + url("/og/home.png"), jobTitle: ["Technical Director", "Co-founder and CTO"],
-    worksFor: [{ "@type": "Organization", name: "GatiQ Platforms LLP", url: "https://gatiq.in" }, { "@type": "Organization", name: "Py Digital Solution", url: "https://www.pydigitalsolution.me/" }],
-    knowsAbout: ["Software engineering", "Product engineering", "Software architecture", "Artificial intelligence", "Enterprise software", "Business process automation"],
+  { "@type": "Person", "@id": personId, name: person.name, alternateName: ["Pulkit-Py", "pulkitpy"], url: site + url("/"), description: person.description, image: site + photo.src,
+    jobTitle: ["Technical Director", "Co-founder and CTO"], worksFor: [{ "@id": id("gatiq") }, { "@id": id("pds") }],
+    affiliation: { "@type": "CollegeOrUniversity", name: "National Institute of Technology Sikkim" },
+    knowsAbout: ["Software engineering", "Product engineering", "Software architecture", "Artificial intelligence", "AI agents", "WhatsApp Business Platform", "Enterprise software", "Business process automation", ...skills.flatMap((s) => s.items.map((i) => i.name)).slice(0, 14)],
+    award: credentials.awards, hasCredential: credentials.certificates.map(([name, by]) => ({ "@type": "EducationalOccupationalCredential", name, credentialCategory: "certificate", recognizedBy: { "@type": "Organization", name: by } })),
     sameAs: social.map((s) => s.href) },
-  { "@type": "WebSite", "@id": `${site}${url("/")}#site`, url: site + url("/"), name: person.name, publisher: { "@id": personId } },
-  { "@type": "WebPage", url: canonical, name: full, description, about: { "@id": personId } },
-  ...(crumbs ? [{ "@type": "BreadcrumbList", itemListElement: [["Home", "/"], ...crumbs].map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: site + url(path) })) }] : []),
-  ...(schema ? [{ author: { "@id": personId }, ...schema }] : []),
+  { ...org("gatiq", "GatiQ Platforms LLP"), alternateName: "GatiQ" }, org("pds"),
+  { "@type": "WebSite", "@id": id("site"), url: site + url("/"), name: person.name, inLanguage: "en", publisher: { "@id": personId } },
+  { "@type": path === "/" || path === "/about/" ? "ProfilePage" : items ? "CollectionPage" : "WebPage", "@id": canonical, url: canonical, name: full, description, inLanguage: "en", isPartOf: { "@id": id("site") }, primaryImageOfPage: card,
+    ...(path === "/" || path === "/about/" ? { mainEntity: { "@id": personId }, dateModified: profileChanged } : items ? { mainEntity: { "@type": "ItemList", itemListElement: items.map(([name, to], i) => ({ "@type": "ListItem", position: i + 1, name, url: site + url(to) })) } } : { about: { "@id": personId } }) },
+  ...(path === "/" ? [{ "@type": "FAQPage", "@id": id("answers"), isPartOf: { "@id": canonical }, mainEntity: answers.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })) }] : []),
+  ...(crumbs ? [{ "@type": "BreadcrumbList", itemListElement: [["Home", "/"], ...crumbs].map(([name, to], i) => ({ "@type": "ListItem", position: i + 1, name, item: site + url(to) })) }] : []),
+  ...(schema ? [{ author: { "@type": "Person", "@id": personId, name: person.name, url: site + url("/") }, image: card, mainEntityOfPage: canonical, inLanguage: "en", ...schema }] : []),
 ]
 const here = (href: string) => Astro.url.pathname.startsWith(url(href))
 ---
@@ -29,14 +48,16 @@ const here = (href: string) => Astro.url.pathname.startsWith(url(href))
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{full}</title>
     <meta name="description" content={description} />
+    <meta name="author" content={person.name} /><meta name="robots" content={lost ? "noindex" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"} />
     <link rel="canonical" href={canonical} />
     <meta property="og:site_name" content={person.name} /><meta property="og:type" content={type} /><meta property="og:title" content={full} />
     <meta property="og:description" content={description} /><meta property="og:url" content={canonical} />
-    <meta property="og:image" content={`${site}${url(`/og/${image}.png`)}`} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
+    <meta property="og:image" content={card} /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={`${title}, with flowing water lines`} />
     <meta name="twitter:card" content="summary_large_image" /><meta name="twitter:creator" content="@pulkit_py" />
     <link rel="icon" href={url("/favicon.svg")} type="image/svg+xml" /><link rel="apple-touch-icon" href={url("/apple-touch-icon.png")} />
     <link rel="alternate" type="application/rss+xml" title="Blog by Pulkit Saini" href={url("/rss.xml")} />
+    <link rel="alternate" type="text/plain" title="Summary for AI tools" href={url("/llms.txt")} />
     <link rel="preload" href={url("/fonts/poppins-700.woff2")} as="font" type="font/woff2" crossorigin /><link rel="preload" href={url("/fonts/outfit.woff2")} as="font" type="font/woff2" crossorigin />
     <meta name="theme-color" content="#141414" />
     <script is:inline>
@@ -48,37 +69,47 @@ const here = (href: string) => Astro.url.pathname.startsWith(url(href))
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="top">
-      <a class="brand" href={url("/")} aria-label="Pulkit Saini, home"><Mark /></a>
+      <a class="brand" href={url("/")} aria-label="Pulkit Saini, home"><Mark /><span>Pulkit Saini</span></a>
       <nav aria-label="Main">
         <ul class="links">{nav.map((n) => <li><a href={url(n.href)} aria-current={here(n.href) ? "page" : undefined}>{n.name}</a></li>)}</ul>
       </nav>
       <div class="tools">
+        <button type="button" class="menu-toggle" data-open="menu" aria-controls="menu" aria-haspopup="dialog">Menu</button>
         <button type="button" class="find" data-open="palette"><span>Search</span><kbd data-mod>Ctrl K</kbd></button>
         <button type="button" class="theme" data-theme-toggle aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" /></svg></button>
       </div>
     </header>
-    <main id="main" tabindex="-1"><slot /></main>
+    <div class="thread" aria-hidden="true"></div>
+    <main id="main" tabindex="-1" class:list={{ "with-crumbs": !!crumbs }}>
+      {crumbs && <nav class="breadcrumbs wrap" aria-label="Breadcrumb"><ol><li><a href={url("/")}>Home</a></li>{crumbs.map(([name, to], i) => <li>{i === crumbs.length - 1 ? <span aria-current="page">{name}</span> : <a href={url(to)}>{name}</a>}</li>)}</ol></nav>}
+      <slot />
+    </main>
     <footer class="band foot">
       <div class="wrap">
-        <p class="ask">Have a product to build, or a process stuck in spreadsheets?</p>
+        <h2 class="ask">Have a product to build, or a process stuck in spreadsheets?</h2>
         <div class="actions"><a class="button main" href={booking}>Book a call</a><a class="button" href={url("/contact/")}>Other ways to reach me</a></div>
         <div class="cols">
           <ul class="plain">{nav.map((n) => <li><a href={url(n.href)}>{n.name}</a></li>)}</ul>
           <ul class="plain">{more.map((n) => <li><a href={url(n.href)}>{n.name}</a></li>)}</ul>
-          <ul class="plain">{social.map((s) => <li><a href={s.href} rel="me">{s.name}</a></li>)}</ul>
-          <p class="soft"><span class="deva" lang="hi">पुलकित सैनी</span>Py Digital Solution's head office is in Roorkee, where the Ganges Canal carries one river to many fields. This site borrows its gates. An open gate is a live product, and a closed one is still being built.</p>
+          <div class="me"><p class="name">Pulkit Saini</p>
+            <ul class="social">{social.map((s) => <li><a href={s.href} rel="me" aria-label={s.name} title={s.name}><Fragment set:html={icons[s.name].replace("<svg", '<svg aria-hidden="true"')} /></a></li>)}</ul></div>
         </div>
-        <p class="end soft">© 2026 Pulkit Saini. <a href={url("/v1/")}>See my first portfolio, from 2021</a></p>
+        <p class="end soft">© {new Date().getFullYear()} Pulkit Saini. <a href={url("/v1/")}>See my first portfolio, from 2021</a></p>
       </div>
     </footer>
     <nav class="dock" aria-label="Quick">
       <a href={url("/products/")} aria-current={here("/products/") ? "page" : undefined}>Products</a><a href={url("/work/")} aria-current={here("/work/") ? "page" : undefined}>Work</a><a href={url("/contact/")} aria-current={here("/contact/") ? "page" : undefined}>Contact</a><button type="button" data-open="menu">Menu</button>
     </nav>
     <Overlays />
-    <script>import "../scripts/site"</script>
+    <script>
+      import "../scripts/site"
+      import { startStories } from "../scripts/stories"
+      startStories()
+    </script>
   </body>
 </html>
 <style>
+  .thread { position: fixed; inset: 0 0 auto; height: 3px; z-index: 21; background: var(--accent); transform: scaleX(0); transform-origin: 0 0; }
   .skip { position: fixed; left: 1rem; top: -5rem; z-index: 50; background: var(--fill); color: var(--on-fill); padding: .8rem 1.2rem; }
   .skip:focus { top: 1rem; }
   main:focus { outline: none; }
@@ -86,7 +117,16 @@ const here = (href: string) => Astro.url.pathname.startsWith(url(href))
   .top[data-solid] { background: var(--ground); box-shadow: 0 1px 0 var(--line); }
   .top[data-away] { transform: translateY(-110%); }
   .top:focus-within { transform: none; }
-  .brand { display: block; padding: .4rem; margin-left: -.4rem; }
+  .brand { display: flex; align-items: center; gap: .65rem; text-decoration: none; font-weight: 600; white-space: nowrap; padding: .4rem; margin-left: -.4rem; }
+  .brand span { font-size: 1rem; }
+  .menu-toggle { display: none; min-height: 2.75rem; padding: .3rem .75rem; border: 1px solid var(--line); background: none; }
+  .breadcrumbs { padding-top: 7.25rem; }
+  .breadcrumbs ol { display: flex; gap: .65rem; align-items: center; list-style: none; padding: 0; color: var(--soft); font-size: .95rem; }
+  .breadcrumbs li { min-width: 0; display: flex; align-items: center; gap: .65rem; }
+  .breadcrumbs li + li::before { content: "/"; color: var(--line); }
+  .breadcrumbs a { display: inline-block; padding-block: .5rem; text-underline-offset: .25em; }
+  .breadcrumbs span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 45ch; }
+  .with-crumbs :global(.page) { padding-top: clamp(1.5rem, 3vw, 2.5rem); }
   .links { display: flex; gap: clamp(1rem, 2.4vw, 2.4rem); }
   .links a { text-decoration: none; padding: .7rem 0; display: block; font-weight: 500; }
   .links a:hover, .links [aria-current] { text-decoration: underline; text-decoration-thickness: .12em; text-underline-offset: .45em; text-decoration-color: var(--accent); }
@@ -97,21 +137,23 @@ const here = (href: string) => Astro.url.pathname.startsWith(url(href))
   .theme { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; background: none; border: 0; }
   .theme svg { transition: transform .6s var(--ease); }
   :global([data-theme="light"]) .theme svg { transform: rotate(180deg); }
-  .foot { margin-top: var(--gap); }
-  .ask { font-family: "Poppins", sans-serif; color: var(--head); font-size: clamp(1.9rem, 4.7vw, 4.2rem); font-weight: 700; line-height: .98; letter-spacing: -.02em; max-width: 16em; text-wrap: balance; margin-bottom: 2.4rem; }
-  .cols { display: grid; grid-template-columns: repeat(3, minmax(7rem, .5fr)) 1.6fr; gap: 2.5rem; margin-top: clamp(4rem, 8vw, 7rem); padding-top: 2rem; border-top: 1px solid var(--line); }
+  .foot { margin-top: var(--gap); padding-block: clamp(3.5rem, 6vw, 6rem); }
+  .ask { font-family: "Poppins", sans-serif; color: var(--head); font-size: clamp(1.9rem, 3.4vw, 3.4rem); font-weight: 700; line-height: 1.12; letter-spacing: -.02em; max-width: 19em; text-wrap: balance; margin-bottom: 2.4rem; }
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(7rem, 14rem)) 1fr; gap: 2.5rem; margin-top: clamp(3rem, 5vw, 5rem); padding-top: 2rem; border-top: 1px solid var(--line); }
   .cols a { text-decoration: none; display: inline-block; padding: .28rem 0; } .cols a:hover { text-decoration: underline; }
-  .cols p { max-width: 30rem; }
-  .deva { font-family: "Poppins", sans-serif; display: block; font-size: 2.2rem; font-weight: 700; color: var(--head); line-height: 1.4; }
+  .me { display: grid; gap: 1.5rem; align-content: start; justify-self: end; } .me .name { font: 700 clamp(1.9rem, 3vw, 2.6rem)/1.15 "Poppins", sans-serif; color: var(--head); letter-spacing: -.02em; }
+  .social { display: flex; flex-wrap: wrap; gap: .6rem; } .cols .social a { display: grid; place-items: center; width: 3rem; height: 3rem; padding: 0; border: 2px solid var(--line); transition: background-color .2s, border-color .2s; } .cols .social a:hover { background: var(--fill); border-color: var(--fill); color: var(--on-fill); } .social :global(svg) { width: 1.5rem; height: 1.5rem; fill: currentColor; }
   .end { margin-top: 3rem; }
   .dock { display: none; }
-  @media (max-width: 960px) { .links { display: none; } }
+  @media (max-width: 1120px) { .links { display: none; } .menu-toggle { display: block; } }
+  @media (max-width: 360px) { .brand span { display: none; } }
   @media (max-width: 760px) {
     .find { display: none; }
-    .cols { grid-template-columns: 1fr 1fr; } .cols p { grid-column: 1 / -1; } .cols a { padding: .55rem 0; }
+    .cols { grid-template-columns: 1fr 1fr; } .cols a { padding: .55rem 0; } .me { grid-column: 1 / -1; justify-self: start; }
     .dock { position: fixed; inset: auto 0 0; z-index: 20; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--ground); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); view-transition-name: dock; }
     .dock > * { min-height: 3.6rem; display: grid; place-items: center; background: none; border: 0; text-decoration: none; font-weight: 550; padding: .2rem 0 0; font-size: 1rem; }
     .dock [aria-current] { box-shadow: inset 0 3px var(--accent); }
   }
   @media (min-width: 761px) and (max-width: 960px) { .find { min-width: 10rem; } }
+  @media (prefers-reduced-motion: reduce) { .theme svg, .top { transition: none; } }
 </style>

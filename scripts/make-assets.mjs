@@ -3,6 +3,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { chromium } from "playwright"
 import sharp from "sharp"
+import { siGithub, siPython } from "simple-icons"
 import subsetFont from "subset-font"
 import { serve } from "./serve.mjs"
 
@@ -32,7 +33,7 @@ function streams(W, H, count, boxes) {
   }
   return lines
 }
-const flower = (x, y, r, on = "#c54e1b", off = "#fafafa") => `<g transform="translate(${x} ${y})" fill="${on}"><circle r="${r * 1.12}" fill="${off}"/>${Array.from({ length: 9 }, (_, k) => { const a = k / 9 * 6.283; return `<circle cx="${(Math.cos(a) * r * .74).toFixed(1)}" cy="${(Math.sin(a) * r * .74).toFixed(1)}" r="${(r * .225).toFixed(1)}"/>` }).join("")}<circle r="${r * .38}"/></g>`
+const chip = (x, y, r, icon, rim) => `<g transform="translate(${x} ${y})"><circle r="${r + 5}" fill="${rim}"/><circle r="${r}" fill="#c54e1b"/><path transform="scale(${(r * 1.16 / 24).toFixed(3)}) translate(-12 -12)" fill="#fff" d="${icon.path}"/></g>`
 
 const server = await serve(PORT)
 const browser = await chromium.launch()
@@ -44,7 +45,7 @@ try {
   const routes = [...(await (await fetch(`${origin}/sitemap.xml`)).text()).matchAll(/\/pulkitpy([^<]*)/g)].map((m) => m[1])
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, colorScheme: "dark" })
   await page.goto(origin + "/")
-  await page.addStyleTag({ content: ".top,.also,.who .actions,.offer{display:none!important}.hero{height:630px!important;min-height:0!important}.hero h1{font-size:160px!important}.hero .face{height:700px!important;bottom:-120px!important}" })
+  await page.addStyleTag({ content: ".top,.also,.who .actions{display:none!important}.hero{height:630px!important;min-height:0!important}.hero h1{font-size:160px!important}.hero .face{height:700px!important;bottom:-120px!important}" })
   await page.evaluate(() => {  dispatchEvent(new Event("resize")) })
   await page.setViewportSize({ width: 1204, height: 630 }); await page.waitForTimeout(6000)
   await small(await page.screenshot({ clip: { x: 0, y: 0, width: 1200, height: 630 } })).toFile("public/og/home.png")
@@ -52,7 +53,7 @@ try {
     const html = await (await fetch(origin + route)).text()
     const title = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1].replace(/<[^>]+>/g, "")
     const lines = streams(1200, 630, 420, [[70, 130, 1010, 330], [70, 520, 560, 50]])
-    await page.setContent(`<style>@font-face{font-family:A;src:url(data:font/woff2;base64,${latin.toString("base64")});font-weight:700}body{margin:0;width:1200px;height:630px;background:#141414;color:#fafafa;font-family:A;position:relative;overflow:hidden}svg{position:absolute;inset:0}h1{position:absolute;left:72px;top:110px;height:370px;width:1010px;margin:0;display:flex;align-items:center;font-size:${title.length > 44 ? 78 : title.length > 28 ? 92 : 108}px;line-height:.96;font-weight:700;letter-spacing:-.035em;text-wrap:balance}p{position:absolute;left:72px;bottom:52px;margin:0;font-size:32px;font-weight:600}</style><svg width="1200" height="630">${lines.map((l) => `<path d="${l.d}" fill="none" stroke="#c54e1b" stroke-width="${l.w}" opacity="${l.o}"/>`).join("")}${flower(1110, 90, 24, "#c54e1b", "#141414")}${flower(1040, 560, 17, "#c54e1b", "#141414")}</svg><h1><span>${title}</span></h1><p>Pulkit Saini</p>`)
+    await page.setContent(`<style>@font-face{font-family:A;src:url(data:font/woff2;base64,${latin.toString("base64")});font-weight:700}body{margin:0;width:1200px;height:630px;background:#141414;color:#fafafa;font-family:A;position:relative;overflow:hidden}svg{position:absolute;inset:0}h1{position:absolute;left:72px;top:110px;height:370px;width:1010px;margin:0;display:flex;align-items:center;font-size:${title.length > 44 ? 78 : title.length > 28 ? 92 : 108}px;line-height:.96;font-weight:700;letter-spacing:-.035em;text-wrap:balance}p{position:absolute;left:72px;bottom:52px;margin:0;font-size:32px;font-weight:600}</style><svg width="1200" height="630">${lines.map((l) => `<path d="${l.d}" fill="none" stroke="#c54e1b" stroke-width="${l.w}" opacity="${l.o}"/>`).join("")}${chip(1110, 90, 32, siPython, "#141414")}${chip(1030, 555, 26, siGithub, "#141414")}</svg><h1><span>${title}</span></h1><p>Pulkit Saini</p>`)
     await page.evaluate(() => document.fonts.ready)
     await small(await page.screenshot()).toFile(`public/og/${route.replace(/^\/|\/$/g, "").replaceAll("/", "-")}.png`)
   }
@@ -63,7 +64,7 @@ try {
   for (const [name, bg, ink, water] of [["dark", "#141414", "#fafafa", "#c54e1b"], ["light", "#fafafa", "#141414", "#c54e1b"]]) {
     seed = 7
     const lines = streams(1280, 420, 300, [[70, 90, 800, 170], [70, 290, 800, 46]])
-    await writeFile(`docs/banner-${name}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" role="img" aria-label="Pulkit Saini. I don't just write code. I build technology ecosystems."><style>@font-face{font-family:A;src:url(data:font/woff2;base64,${font.toString("base64")})}text{font-family:A,sans-serif;fill:${ink}}.l path{fill:none;stroke:${water};stroke-dasharray:70 34;animation:f 3.2s linear infinite}@keyframes f{to{stroke-dashoffset:-104}}.m{animation:g 17s linear infinite}.n{animation-delay:-8s;animation-duration:22s}@keyframes g{from{transform:translateX(-60px)}to{transform:translateX(1340px)}}@media(prefers-reduced-motion:reduce){.l path{animation:none}.m{animation:none;transform:translateX(1080px)}.n{transform:translateX(960px)}}</style><rect width="1280" height="420" fill="${bg}"/><g class="l">${lines.map((l) => `<path d="${l.d}" stroke-width="${l.w}" opacity="${l.o}"/>`).join("")}</g><text x="66" y="230" font-size="150" font-weight="700" letter-spacing="-7">Pulkit Saini</text><text x="72" y="322" font-size="33" font-weight="700" letter-spacing="-.6">I don't just write code. I build technology ecosystems.</text><g class="m">${flower(0, 52, 20, water, bg)}</g><g class="m n">${flower(0, 382, 16, water, bg)}</g></svg>`)
+    await writeFile(`docs/banner-${name}.svg`, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" role="img" aria-label="Pulkit Saini. I don't just write code. I build technology ecosystems."><style>@font-face{font-family:A;src:url(data:font/woff2;base64,${font.toString("base64")})}text{font-family:A,sans-serif;fill:${ink}}.l path{fill:none;stroke:${water};stroke-dasharray:70 34;animation:f 3.2s linear infinite}@keyframes f{to{stroke-dashoffset:-104}}.m{animation:g 17s linear infinite}.n{animation-delay:-8s;animation-duration:22s}@keyframes g{from{transform:translateX(-60px)}to{transform:translateX(1340px)}}@media(prefers-reduced-motion:reduce){.l path{animation:none}.m{animation:none;transform:translateX(1080px)}.n{transform:translateX(960px)}}</style><rect width="1280" height="420" fill="${bg}"/><g class="l">${lines.map((l) => `<path d="${l.d}" stroke-width="${l.w}" opacity="${l.o}"/>`).join("")}</g><text x="66" y="230" font-size="150" font-weight="700" letter-spacing="-7">Pulkit Saini</text><text x="72" y="322" font-size="33" font-weight="700" letter-spacing="-.6">I don't just write code. I build technology ecosystems.</text><g class="m">${chip(0, 48, 27, siPython, bg)}</g><g class="m n">${chip(0, 378, 24, siGithub, bg)}</g></svg>`)
   }
 
   // ---- README screenshots

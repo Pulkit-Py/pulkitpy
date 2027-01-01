@@ -1,4 +1,7 @@
 ---
+import { Image } from "astro:assets"
+import type { ImageMetadata } from "astro"
+import play from "@phosphor-icons/core/assets/fill/play-fill.svg?raw"
 import Base from "../layouts/Base.astro"
 import FlowDiagram from "../components/FlowDiagram.astro"
 const early = [
@@ -7,6 +10,8 @@ const early = [
   { name: "PC Control using Mobile", year: "2020", text: "Two Python programs talk over a home network, so a phone can play music on a laptop, or shut it down.", learned: "My first client and server. Everything on the Engineering page is a longer version of this.", code: "https://github.com/Pulkit-Py/Control-Laptop-Using_Mobile", video: "6rRnrQOvgLU" },
   { name: "Restaurant Billing System", year: "2020", text: "A desktop program that adds up an order and prints the bill.", learned: "The first one written for a business. Billing looks simple until someone changes their order.", video: "xQLPf0uozI4" },
 ]
+const pictures = import.meta.glob<{ default: ImageMetadata }>("../assets/early/*.webp", { eager: true })
+const artwork = ["voice", "plates", "phone", "billing"].map((id) => pictures[`../assets/early/${id}.webp`].default)
 const small = [["battleship_game", "Battleship in the browser, with live multiplayer over Socket.IO", "2021"], ["cowin-tracker", "Watched for COVID-19 vaccine slots by PIN code", "2021"], ["Python-Open-CV", "Painting and dragging with hand gestures", "2022"], ["Stock-Exchange-Prediction", "XGBoost models of 23 Indian stocks", "2021"], ["Face_mask_detection", "Mask detection from a webcam", "2020"], ["water-sort-", "The water sort puzzle in plain JavaScript", "2021"]]
 ---
 <Base title="Experiments" description="Prototypes and early projects by Pulkit Saini, including a multi-server workflow studio, a voice assistant, number plate recognition and phone-controlled PC." crumbs={[["Experiments", "/experiments/"]]}>
@@ -15,12 +20,12 @@ const small = [["battleship_game", "Battleship in the browser, with live multipl
     <FlowDiagram name="servers" title="Workflow studio" />
     <p class="soft note">A prototype that runs over SSH from one computer. Before it could be more, it would need sign-in and a small agent on each server.</p></section>
   <section class="section band"><div class="wrap"><div class="head"><h2>Where I started</h2><p class="lead">Four Python projects from 2020, each with a video. They were the whole portfolio once.</p></div>
-    <ul class="early">{early.map((e) => <li><h3>{e.name}</h3><p>{e.text}</p><p class="soft"><strong>What it taught me.</strong> {e.learned}</p><p class="ln"><a href={`https://www.youtube.com/watch?v=${e.video}`}>Watch the video<span class="sr"> about {e.name}</span></a>{e.code && <a href={e.code}>See the code<span class="sr"> for {e.name}</span></a>}</p></li>)}</ul></div></section>
-  <section class="section wrap"><h2 class="gap">Smaller ones</h2><ul class="small">{small.map(([n, t, y]) => <li><a href={`https://github.com/Pulkit-Py/${n}`}>{t}</a><span class="soft">{y}</span></li>)}</ul></section>
-  <section class="section wrap split"><h2>What I'm studying now</h2><p class="lead">Artificial intelligence, for an M.Tech at NIT Sikkim. In practice, that means asking how agents should remember, when they should stop, and how to tell if they were right.</p></section>
+    <ul class="early">{early.map((e, i) => <li><a class="cut" data-drift href={`https://www.youtube.com/watch?v=${e.video}`} tabindex="-1" aria-hidden="true"><Image src={artwork[i]} alt="" widths={[400, 800]} sizes="(max-width: 760px) 92vw, 44vw" loading="lazy" /><span class="go" set:html={play} /></a><h3>{e.name}</h3><p>{e.text}</p><p class="soft"><strong>What it taught me.</strong> {e.learned}</p><p class="ln"><a href={`https://www.youtube.com/watch?v=${e.video}`}>Watch the video<span class="sr"> about {e.name}</span></a>{e.code && <a href={e.code}>See the code<span class="sr"> for {e.name}</span></a>}</p></li>)}</ul></div></section>
+  <section class="section wrap"><h2 class="gap">Smaller ones</h2><ul class="small" data-rise>{small.map(([n, t, y]) => <li><a href={`https://github.com/Pulkit-Py/${n}`}>{t}</a><span class="soft">{y}</span></li>)}</ul></section>
+  <section class="section wrap split"><h2>What I'm studying now</h2><p class="say" data-ink>Artificial intelligence, for an M.Tech at NIT Sikkim. In practice, that means asking how agents should remember, when they should stop, and how to tell if they were right.</p></section>
 </Base>
 <style>
-  .note { margin-top: 2rem; max-width: 44rem; } .early { display: grid; grid-template-columns: 1fr 1fr; gap: 3.4rem clamp(2rem, 6vw, 6rem); } .early li { display: grid; gap: .8rem; align-content: start; border-top: 7px solid var(--accent); padding-top: 1.2rem; } .early h3 { font-size: clamp(1.6rem, 2.8vw, 2.4rem); } .soft strong { color: var(--text); } .ln { display: flex; gap: 1.6rem; font-weight: 600; } .ln a { padding: .4rem 0; }
+  .note { margin-top: 2rem; max-width: 44rem; } .early { display: grid; grid-template-columns: 1fr 1fr; gap: 3.4rem clamp(2rem, 6vw, 6rem); } .early li { display: grid; gap: .8rem; align-content: start; } .early li:nth-child(even) { margin-top: clamp(0rem, 9vw, 9rem); } .early li:nth-child(n + 3) { margin-top: 0; } .early li:nth-child(4) { margin-top: clamp(0rem, 9vw, 9rem); } .early .cut { position: relative; display: block; aspect-ratio: 16 / 9; margin-bottom: .6rem; } .go { position: absolute; left: 0; bottom: 0; width: 4.2rem; height: 4.2rem; display: grid; place-items: center; background: #C54E1B; transition: width .35s var(--ease); } .cut:hover .go { width: 6.5rem; } .go :global(svg) { width: 1.6rem; fill: #fff; } .early h3 { font-size: clamp(1.6rem, 2.8vw, 2.4rem); } .soft strong { color: var(--text); } .ln { display: flex; gap: 1.6rem; font-weight: 600; } .ln a { padding: .4rem 0; }
   .gap { margin-bottom: 1.6rem; } .small li { display: flex; justify-content: space-between; gap: 2rem; padding: 1rem 0 .8rem; border-bottom: 1px solid var(--line); font-size: 1.2rem; line-height: 1.35; } .split { display: grid; grid-template-columns: 1fr 1.3fr; gap: 2rem 5rem; }
-  @media (max-width: 760px) { .early, .split { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 760px) { .early, .split { grid-template-columns: minmax(0, 1fr); } .early li:nth-child(n) { margin-top: 0; } }
 </style>

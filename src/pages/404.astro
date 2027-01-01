@@ -5,4 +5,10 @@ import { url } from "../data/site"
 <Base title="Page not found" description="This page doesn't exist on Pulkit Saini's website.">
   <meta slot="head" name="robots" content="noindex" />
   <div class="page wrap intro"><h1>This channel doesn't lead anywhere</h1><p class="lead">The page may have moved when the site was rebuilt.</p><div class="actions"><a class="button main" href={url("/")}>Go to the home page</a><button type="button" class="button" data-open="palette">Search the site</button></div></div>
+  <svg class="stray" viewBox="0 0 1440 320" aria-hidden="true"><path pathLength="1" d="M-20 80C240 80 300 250 560 250S820 90 1010 90s150 120 90 150-130-50-60-100" /><circle cx="1040" cy="140" r="15" /></svg>
 </Base>
+<style>
+  .stray { width: 100%; margin-top: 3rem; } .stray path { fill: none; stroke: var(--accent); stroke-width: 22; stroke-dasharray: 1; } .stray circle { fill: var(--ground); stroke: var(--accent); stroke-width: 6; }
+  @media (prefers-reduced-motion: no-preference) { .stray path { animation: wander 2.4s .2s cubic-bezier(.4, 0, .2, 1) backwards; } .stray circle { animation: stop .3s 2.5s var(--ease) backwards; transform-origin: 1040px 140px; } }
+  @keyframes wander { from { stroke-dashoffset: 1; } } @keyframes stop { from { transform: scale(0); } }
+</style>
